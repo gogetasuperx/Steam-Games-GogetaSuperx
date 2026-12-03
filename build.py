@@ -30,17 +30,27 @@ def set_session_cookies(session):
     session.cookies.set('lastagecheckage', '1-0-1979', domain='store.steampowered.com', path='/')
     return session
 
-def classify_offer(price, purchase_text=''):
+def classify_offer(price, purchase_text='', curator_desc=''):
+    d = (curator_desc or '').lower()
     p = (price or '').lower()
     t = (purchase_text or '').lower()
+
+    # 1) PRIMARY: your own label in the review description (applies to ALL saved games)
+    if 'request access' in d: return 'request_access'
+    if 'free to keep' in d: return 'free_limited_keep'
+    if 'play for free' in d or 'free weekend' in d or 'free until' in d or 'free for limited' in d: return 'free_limited_play'
+    if 'demo' in d: return 'demo'
+    if 'coming soon' in d: return 'coming_soon'
+    if 'free to play' in d or ' - free' in d or d.endswith('free'): return 'free'
+
+    # 2) FALLBACK: Steam purchase text / price (only if your description has no clear label)
     if 'request access' in t or 'request access' in p: return 'request_access'
     if 'free to keep' in t or 'free to keep' in p: return 'free_limited_keep'
-    if 'play for free' in t or 'free weekend' in t or 'play for free' in p or 'free weekend' in p: return 'free_limited_play'
-    if 'demo' in p: return 'demo'
+    if 'play for free' in t or 'free weekend' in t or 'free until' in t: return 'free_limited_play'
+    if 'demo' in p or 'download demo' in t: return 'demo'
     if 'coming soon' in p or 'not yet available' in p: return 'coming_soon'
     if p in ('free', 'free to play', 'play game') or p.startswith('free'): return 'free'
     if any(sym in p for sym in ['$','€','£','¥','₽','₩','₹']) or re.search(r'\d', p): return 'paid'
-    if 'download demo' in t: return 'demo'
     if 'free to play' in t or 'play game' in t: return 'free'
     if 'coming soon' in t: return 'coming_soon'
     return 'other'
@@ -320,7 +330,8 @@ def build_site(reviews):
     for appid, d in saved.items():
         game_info = {'appid': appid, 'name': d.get('name'), 'header_image': d.get('header_image'),
             'screenshots': d.get('screenshots', []), 'tags': d.get('tags', []),
-            'price': d.get('price', ''), 'offer_type': d.get('offer_type') or classify_offer(d.get('price', '')),
+            'price': d.get('price', ''),
+            'offer_type': classify_offer(d.get('price', ''), '', d.get('curator_desc', '')),
             'description': d.get('description'),
             'developers': d.get('developers'), 'publishers': d.get('publishers'),
             'release_date': d.get('release_date'), 'review_type': d.get('review_type'),
