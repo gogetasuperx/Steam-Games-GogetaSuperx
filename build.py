@@ -3,6 +3,7 @@ import json
 import time
 import requests
 import datetime
+from collections import Counter
 from email.utils import format_datetime
 from xml.sax.saxutils import escape
 from bs4 import BeautifulSoup
@@ -22,7 +23,6 @@ os.makedirs(DATA_DIR, exist_ok=True)
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 def set_session_cookies(session):
-    # Show mature / age-gated content (no login required)
     session.cookies.set('mature_content', '1', domain='store.steampowered.com', path='/')
     session.cookies.set('wants_mature_content', '1', domain='store.steampowered.com', path='/')
     session.cookies.set('birthtime', '283993200', domain='store.steampowered.com', path='/')
@@ -122,7 +122,6 @@ def fetch_curator_reviews():
             print(f"AJAX page start={start} error: {e}")
             break
 
-    # Safety-net fallback: also read the first few HTML pages
     print("Merging HTML fallback pages 1-5...")
     for page in range(1, 6):
         try:
@@ -309,7 +308,17 @@ def build_site(reviews):
         site_games.append(game_info)
         game_tpl.stream(game=game_info).dump(os.path.join(OUTPUT_DIR, f"game_{appid}.html"))
     site_games.sort(key=lambda g: (-(g.get('first_seen') or 0), g.get('review_rank', 999999)))
-    index_tpl.stream(games=site_games).dump(os.path.join(OUTPUT_DIR, "index.html"))
+
+    # Build the list of most popular tags for the filter bar
+    tag_counter = Counter()
+    for g in site_games:
+        for t in (g.get('tags') or []):
+            if t:
+                tag_counter[t] += 1
+    popular_tags = [t for t, _ in tag_counter.most_common(30)]
+    print(f"Popular tags for filter bar: {popular_tags}")
+
+    index_tpl.stream(games=site_games, tags=popular_tags).dump(os.path.join(OUTPUT_DIR, "index.html"))
     generate_rss(site_games)
     print(f"Site generation complete. Total games on site: {len(site_games)}")
 
