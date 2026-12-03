@@ -68,42 +68,62 @@
     .s-demo{color:#fcd34d;border-color:rgba(245,158,11,.38)}
     .s-free{color:#86efac;border-color:rgba(34,197,94,.38)}
     .s-access{color:#c4b5fd;border-color:rgba(167,139,250,.42)}
-    .s-sync{color:var(--muted);border-color:var(--line-2);font-weight:700}
+    button.stat{cursor:pointer;font-family:inherit;transition:.18s}
+    button.stat:hover{transform:translateY(-1px);border-color:var(--cyan);color:#a5f3fc}
+    .s-sync{color:var(--muted);border-color:var(--line-2);font-weight:800}
+    .s-sync.busy{opacity:.6;pointer-events:none}
     .pulse{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 0 0 currentColor;animation:pulse 2.4s infinite}
     @keyframes pulse{70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
 
-    .icon-btn{position:relative;width:38px;height:38px;flex:none;border-radius:11px;display:grid;place-items:center;
-        background:rgba(22,31,56,.8);border:1px solid var(--line-2);color:var(--muted);cursor:pointer;transition:.2s}
-    .icon-btn:hover{transform:translateY(-2px);color:#fff;border-color:var(--blue)}
-    .icon-btn.rss:hover{color:#fb923c;border-color:#fb923c}
-    .icon-btn.ext:hover{color:var(--blue-lt);border-color:var(--blue-lt)}
-    .icon-btn.bell.on{color:#fcd34d;border-color:rgba(245,158,11,.6);background:rgba(245,158,11,.14)}
-    .icon-btn .dot{position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;
+    .head-btn{position:relative;height:38px;flex:none;padding:0 13px;border-radius:11px;display:inline-flex;align-items:center;gap:8px;
+        background:rgba(22,31,56,.8);border:1px solid var(--line-2);color:var(--muted);cursor:pointer;transition:.2s;
+        font-family:inherit;font-size:.73rem;font-weight:900;text-decoration:none}
+    .head-btn:hover{transform:translateY(-2px);color:#fff;border-color:var(--blue)}
+    .head-btn.rss:hover{color:#fb923c;border-color:#fb923c}
+    .head-btn.ext:hover{color:var(--blue-lt);border-color:var(--blue-lt)}
+    .head-btn.alerts.on{color:#fcd34d;border-color:rgba(245,158,11,.6);background:rgba(245,158,11,.14)}
+    .head-btn.news:hover{color:#f0abfc;border-color:rgba(217,70,239,.6)}
+    .head-btn .dot{position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;
         background:var(--magenta);border:2px solid var(--void);display:none}
-    .icon-btn .dot.show{display:block;animation:pulse 2s infinite}
+    .head-btn .dot.show{display:block;animation:pulse 2s infinite}
 
-    .notif-panel{position:absolute;top:52px;right:0;width:320px;max-width:calc(100vw - 32px);z-index:55;
-        background:rgba(8,12,26,.97);border:1px solid var(--line-2);border-radius:14px;padding:14px;
-        backdrop-filter:blur(16px);box-shadow:0 24px 60px rgba(0,0,0,.75);display:none}
-    .notif-panel.show{display:block;animation:popIn .22s cubic-bezier(.2,.7,.3,1) both}
+    .floating-panel{position:fixed;z-index:70;width:340px;max-width:calc(100vw - 20px);
+        background:rgba(8,12,26,.98);border:1px solid var(--line-2);border-radius:14px;padding:15px;
+        backdrop-filter:blur(18px);box-shadow:0 26px 70px rgba(0,0,0,.85);display:none;
+        max-height:min(70vh,560px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--violet) transparent}
+    .floating-panel::-webkit-scrollbar{width:8px}
+    .floating-panel::-webkit-scrollbar-track{background:rgba(255,255,255,.05);border-radius:99px}
+    .floating-panel::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--blue),var(--violet));border-radius:99px;border:2px solid rgba(8,12,26,.98)}
+    .floating-panel.show{display:block;animation:popIn .22s cubic-bezier(.2,.7,.3,1) both}
     @keyframes popIn{from{opacity:0;transform:translateY(-8px) scale(.97)}to{opacity:1;transform:none}}
-    .np-title{font-size:.82rem;font-weight:900;margin:0 0 4px}
-    .np-sub{font-size:.7rem;color:var(--dim);margin:0 0 12px;line-height:1.5}
-    .np-row{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;
-        background:rgba(22,31,56,.7);border:1px solid var(--line);margin-bottom:8px}
-    .np-row-txt{flex:1;min-width:0}
-    .np-row-txt strong{display:block;font-size:.74rem;font-weight:800}
-    .np-row-txt span{display:block;font-size:.64rem;color:var(--dim);line-height:1.4}
-    .switch{width:42px;height:23px;border-radius:99px;border:1px solid var(--line-2);background:rgba(255,255,255,.08);
+    .fp-title{font-size:.88rem;font-weight:900;margin:0 0 5px;display:flex;align-items:center;gap:8px}
+    .fp-sub{font-size:.71rem;color:var(--muted);margin:0 0 13px;line-height:1.6}
+    .fp-row{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;
+        background:rgba(22,31,56,.7);border:1px solid var(--line);margin-bottom:9px}
+    .fp-row-txt{flex:1;min-width:0}
+    .fp-row-txt strong{display:block;font-size:.75rem;font-weight:900}
+    .fp-row-txt span{display:block;font-size:.65rem;color:var(--dim);line-height:1.5;margin-top:2px}
+    .switch{width:44px;height:24px;border-radius:99px;border:1px solid var(--line-2);background:rgba(255,255,255,.08);
         position:relative;cursor:pointer;flex:none;transition:.2s}
-    .switch::after{content:'';position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:50%;
-        background:var(--muted);transition:.2s}
+    .switch::after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--muted);transition:.2s}
     .switch.on{background:linear-gradient(100deg,var(--amber),var(--magenta));border-color:transparent}
-    .switch.on::after{left:21px;background:#fff}
-    .np-link{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:10px;font-size:.73rem;font-weight:800;
-        color:#cbd5e1;text-decoration:none;border:1px solid var(--line);background:rgba(22,31,56,.55);margin-bottom:7px;transition:.18s;width:100%;cursor:pointer;font-family:inherit}
-    .np-link:hover{border-color:var(--blue);color:#fff;transform:translateX(2px)}
-    .np-state{font-size:.63rem;color:var(--dim);margin-top:8px;text-align:center;line-height:1.5}
+    .switch.on::after{left:22px;background:#fff}
+    .fp-link{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:10px;font-size:.73rem;font-weight:800;
+        color:#cbd5e1;text-decoration:none;border:1px solid var(--line);background:rgba(22,31,56,.55);margin-bottom:7px;
+        transition:.18s;width:100%;cursor:pointer;font-family:inherit;text-align:left}
+    .fp-link:hover{border-color:var(--blue);color:#fff;transform:translateX(2px)}
+    .fp-state{font-size:.64rem;color:var(--dim);margin-top:9px;text-align:center;line-height:1.6}
+    .fp-hr{height:1px;background:var(--line-2);margin:12px 0}
+
+    .log-item{display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}
+    .log-item:last-child{border-bottom:none}
+    .log-tag{flex:none;font-size:.55rem;font-weight:900;letter-spacing:.08em;padding:3px 7px;border-radius:6px;height:fit-content;text-transform:uppercase}
+    .lt-fix{background:rgba(239,68,68,.18);color:#fca5a5;border:1px solid rgba(239,68,68,.4)}
+    .lt-new{background:rgba(34,197,94,.16);color:#86efac;border:1px solid rgba(34,197,94,.4)}
+    .lt-chg{background:rgba(245,158,11,.16);color:#fcd34d;border:1px solid rgba(245,158,11,.4)}
+    .lt-rm{background:rgba(148,163,184,.14);color:#cbd5e1;border:1px solid var(--line-2)}
+    .log-body strong{display:block;font-size:.74rem;font-weight:800;margin-bottom:2px}
+    .log-body span{display:block;font-size:.66rem;color:var(--dim);line-height:1.55}
 
     .filter-bar{position:sticky;top:0;z-index:30;border-bottom:1px solid var(--line);
         background:rgba(6,9,20,.9);backdrop-filter:blur(16px);box-shadow:0 10px 30px -18px rgba(0,0,0,.9);
@@ -137,8 +157,6 @@
         color:inherit;font-variant-numeric:tabular-nums;min-width:20px;text-align:center}
     .pill.on .cnt{background:rgba(0,0,0,.24)}
     .win-pill.on{background:linear-gradient(100deg,var(--cyan),var(--blue));color:#04121c;border-color:transparent;box-shadow:0 0 16px rgba(34,211,238,.45)}
-    .unseen-pill{color:#f0abfc;border-color:rgba(217,70,239,.5)}
-    .unseen-pill.on{background:linear-gradient(100deg,var(--magenta),var(--violet));color:#fff;border-color:transparent;box-shadow:0 0 16px rgba(217,70,239,.5)}
     .filter-all{color:#93c5fd;border-color:var(--blue)}
     .filter-all.on{background:var(--blue);color:#fff;box-shadow:0 0 16px rgba(59,130,246,.5)}
     .filter-recommended{color:#4ade80;border-color:var(--green)}
@@ -164,7 +182,6 @@
     .act-ghost{background:rgba(22,31,56,.9);color:var(--muted);border-color:var(--line-2)}
     .act-ghost:hover{color:#fff;border-color:var(--blue)}
     .act-ghost.on{background:linear-gradient(100deg,var(--blue),var(--cyan));color:#04121c;border-color:transparent}
-    kbd{font-family:inherit;font-size:.58rem;font-weight:900;padding:1px 5px;border-radius:4px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.2)}
     .counter{color:var(--dim);font-size:.72rem;white-space:nowrap;flex:none;font-variant-numeric:tabular-nums;font-weight:800}
 
     .tag-filter-btn{flex-shrink:0;white-space:nowrap;padding:4px 13px;border-radius:99px;font-weight:800;font-size:.72rem;
@@ -186,6 +203,16 @@
         background:rgba(239,68,68,.16);border:1px solid rgba(239,68,68,.45);color:#fca5a5}
     .reset-all:hover{background:var(--red);color:#fff}
 
+    .update-banner{display:none;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px;padding:12px 16px;border-radius:12px;
+        background:linear-gradient(100deg,rgba(34,211,238,.14),rgba(217,70,239,.14));
+        border:1px solid rgba(34,211,238,.45);box-shadow:0 0 30px rgba(34,211,238,.18)}
+    .update-banner.show{display:flex;animation:cardIn .4s both}
+    .ub-dot{width:9px;height:9px;border-radius:50%;background:var(--cyan);flex:none;box-shadow:0 0 0 0 var(--cyan);animation:pulse 2s infinite}
+    .ub-text{flex:1;min-width:160px;font-size:.8rem;font-weight:800;color:#cffafe}
+    .ub-x{width:26px;height:26px;border-radius:50%;border:1px solid var(--line-2);background:rgba(0,0,0,.25);
+        color:var(--muted);cursor:pointer;font-size:.85rem;line-height:1;font-family:inherit;flex:none}
+    .ub-x:hover{background:var(--red);color:#fff;border-color:transparent}
+
     .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;position:relative;
         transition:transform .3s cubic-bezier(.2,.7,.3,1),box-shadow .3s,border-color .3s;display:block;text-decoration:none;color:inherit}
     .card:hover{transform:translateY(-7px) scale(1.025);border-color:rgba(96,165,250,.6);
@@ -198,14 +225,14 @@
     @keyframes spot{0%,100%{box-shadow:0 0 0 0 rgba(217,70,239,0)}
         12%{box-shadow:0 0 0 4px rgba(217,70,239,.75),0 0 60px rgba(217,70,239,.8);transform:translateY(-8px) scale(1.05)}
         70%{box-shadow:0 0 0 3px rgba(217,70,239,.45),0 0 40px rgba(217,70,239,.45)}}
-    .card.was-seen{opacity:.62}
-    .card.was-seen:hover{opacity:1}
     .badge{position:absolute;top:8px;right:8px;font-size:.68rem;font-weight:900;padding:3px 9px;border-radius:99px;box-shadow:0 2px 10px rgba(0,0,0,.5)}
     .badge-recommended{background:var(--green);color:#06210f}
     .badge-informational{background:var(--amber);color:#231402}
     .badge-not-recommended{background:var(--red);color:#fff}
     .badge-new{position:absolute;top:8px;left:8px;font-size:.6rem;font-weight:900;letter-spacing:.1em;padding:3px 8px;border-radius:99px;
         background:linear-gradient(100deg,var(--magenta),var(--violet));color:#fff;box-shadow:0 0 16px rgba(217,70,239,.7)}
+    .badge-undated{position:absolute;bottom:8px;left:8px;font-size:.55rem;font-weight:900;letter-spacing:.08em;padding:2px 7px;border-radius:99px;
+        background:rgba(4,6,13,.8);border:1px solid var(--line-2);color:var(--dim)}
     .tag-chip{background:rgba(51,65,85,.9);color:#cbd5e1;font-size:.65rem;padding:2px 8px;border-radius:99px}
     .tag-chip-btn{cursor:pointer;border:none;font-family:inherit;transition:.15s}
     .tag-chip-btn:hover{background:linear-gradient(100deg,var(--blue),var(--violet));color:#fff;transform:translateY(-1px)}
@@ -222,6 +249,7 @@
     .game-grid.compact .card-meta{display:none}
     .game-grid.compact .badge{font-size:.55rem;padding:2px 6px;top:5px;right:5px}
     .game-grid.compact .badge-new{font-size:.5rem;padding:2px 5px;top:5px;left:5px}
+    .game-grid.compact .badge-undated{display:none}
 
     .empty{display:none;text-align:center;padding:70px 20px}
     .empty.show{display:block;animation:cardIn .45s both}
@@ -241,7 +269,7 @@
         box-shadow:0 6px 22px rgba(59,130,246,.55);opacity:0;pointer-events:none;transition:opacity .3s,transform .2s;z-index:40}
     .back-to-top.show{opacity:1;pointer-events:auto}
     .back-to-top:hover{transform:translateY(-4px) scale(1.06)}
-    .toasts{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:max-content;max-width:92vw}
+    .toasts{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:max-content;max-width:92vw}
     .toast{padding:9px 18px;border-radius:99px;font-size:.78rem;font-weight:800;color:#fff;
         background:rgba(6,9,20,.94);border:1px solid var(--line-2);backdrop-filter:blur(12px);
         box-shadow:0 10px 30px rgba(0,0,0,.6);animation:toastIn .3s cubic-bezier(.2,.7,.3,1) both;
@@ -250,6 +278,7 @@
     @keyframes toastIn{from{opacity:0;transform:translateY(-14px) scale(.94)}to{opacity:1;transform:none}}
     @keyframes toastOut{to{opacity:0;transform:translateY(-10px) scale(.96)}}
 
+    @media(max-width:1100px){ .hide-lg{display:none} }
     @media(max-width:900px){ .hide-md{display:none} }
     @media(max-width:640px){
         .brand-title{font-size:1.25rem}
@@ -257,7 +286,7 @@
         .pill,.tag-filter-btn,.act,.sel,.rail-toggle{font-size:.68rem;padding:4px 9px}
         .sel{padding:4px 24px 4px 9px}
         .act{padding:5px 9px}
-        .icon-btn{width:34px;height:34px}
+        .head-btn{height:34px;padding:0 10px;font-size:.68rem}
         .stat{font-size:.62rem;padding:3px 8px}
         .amb-chip{left:12px;bottom:12px;max-width:48vw}
         .amb-name{max-width:120px}
@@ -298,51 +327,36 @@
                         <p class="text-slate-400 text-sm mt-0.5">New Free Games Demos Early Access</p>
                     </div>
                 </div>
-                <div class="flex items-center gap-2" style="position:relative">
-                    <button class="icon-btn bell" id="bellBtn" title="Get notified about new games" aria-label="Notifications">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" fill="currentColor" viewBox="0 0 24 24"><path d="M12 22a2.4 2.4 0 002.4-2.4H9.6A2.4 2.4 0 0012 22zm7.2-6v-5.4c0-3.3-1.8-6-4.8-6.7V3a2.4 2.4 0 10-4.8 0v.9c-3 .7-4.8 3.4-4.8 6.7V16l-2.4 2.4v1.2h19.2v-1.2L19.2 16z"/></svg>
-                        <span class="dot" id="bellDot"></span>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button class="head-btn news" id="newsBtn" title="Read what changed in this version">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                        <span class="hide-sm">What changed</span>
                     </button>
-                    <a href="https://github.com/gogetasuperx/RSSuperx" target="_blank" rel="noopener" class="icon-btn ext" title="RSSuperx Chrome extension" aria-label="Chrome Extension">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" fill="currentColor" viewBox="0 0 24 24"><path d="M20.5 11H19V7c0-1.1-.9-2-2-2h-4V3.5C13 2.12 11.88 1 10.5 1S8 2.12 8 3.5V5H4c-1.1 0-1.99.9-1.99 2v3.8H3.5c1.49 0 2.7 1.21 2.7 2.7s-1.21 2.7-2.7 2.7H2V20c0 1.1.9 2 2 2h3.8v-1.5c0-1.49 1.21-2.7 2.7-2.7s2.7 1.21 2.7 2.7V22H17c1.1 0 2-.9 2-2v-4h1.5c1.38 0 2.5-1.12 2.5-2.5S21.88 11 20.5 11z"/></svg>
+                    <button class="head-btn alerts" id="alertsBtn" title="Get told when new games land">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M12 22a2.4 2.4 0 002.4-2.4H9.6A2.4 2.4 0 0012 22zm7.2-6v-5.4c0-3.3-1.8-6-4.8-6.7V3a2.4 2.4 0 10-4.8 0v.9c-3 .7-4.8 3.4-4.8 6.7V16l-2.4 2.4v1.2h19.2v-1.2L19.2 16z"/></svg>
+                        <span class="hide-sm">Alerts</span>
+                        <span class="dot" id="alertsDot"></span>
+                    </button>
+                    <a href="https://github.com/gogetasuperx/RSSuperx" target="_blank" rel="noopener" class="head-btn ext" title="RSSuperx Chrome extension">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M20.5 11H19V7c0-1.1-.9-2-2-2h-4V3.5C13 2.12 11.88 1 10.5 1S8 2.12 8 3.5V5H4c-1.1 0-1.99.9-1.99 2v3.8H3.5c1.49 0 2.7 1.21 2.7 2.7s-1.21 2.7-2.7 2.7H2V20c0 1.1.9 2 2 2h3.8v-1.5c0-1.49 1.21-2.7 2.7-2.7s2.7 1.21 2.7 2.7V22H17c1.1 0 2-.9 2-2v-4h1.5c1.38 0 2.5-1.12 2.5-2.5S21.88 11 20.5 11z"/></svg>
+                        <span class="hide-lg">Extension</span>
                     </a>
-                    <a href="rss.xml" class="icon-btn rss" title="RSS feed" aria-label="RSS Feed">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" fill="currentColor" viewBox="0 0 24 24"><path d="M6.503 20.752c0 1.794-1.456 3.248-3.251 3.248-1.796 0-3.252-1.454-3.252-3.248 0-1.794 1.456-3.248 3.252-3.248 1.795.001 3.251 1.454 3.251 3.248zm-6.503-12.572v4.811c6.05.062 10.96 4.966 11.022 11.009h4.817c-.062-8.742-7.115-15.783-15.839-15.82zm0-8.18v4.819c12.951.115 23.457 10.607 23.587 23.587h4.413c-.131-15.693-12.719-28.268-28-28.406z"/></svg>
+                    <a href="rss.xml" class="head-btn rss" title="RSS feed">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M6.503 20.752c0 1.794-1.456 3.248-3.251 3.248-1.796 0-3.252-1.454-3.252-3.248 0-1.794 1.456-3.248 3.252-3.248 1.795.001 3.251 1.454 3.251 3.248zm-6.503-12.572v4.811c6.05.062 10.96 4.966 11.022 11.009h4.817c-.062-8.742-7.115-15.783-15.839-15.82zm0-8.18v4.819c12.951.115 23.457 10.607 23.587 23.587h4.413c-.131-15.693-12.719-28.268-28-28.406z"/></svg>
+                        <span class="hide-lg">RSS</span>
                     </a>
-
-                    <div class="notif-panel" id="notifPanel">
-                        <p class="np-title">Never miss a drop</p>
-                        <p class="np-sub">The archive rebuilds every couple of hours. Pick whichever channel suits you.</p>
-                        <div class="np-row">
-                            <div class="np-row-txt">
-                                <strong>Browser alerts</strong>
-                                <span id="npAlertSub">Checks the feed every 10 min while this tab is open.</span>
-                            </div>
-                            <button class="switch" id="alertSwitch" role="switch" aria-checked="false" aria-label="Browser alerts"></button>
-                        </div>
-                        <button class="np-link" id="copyFeed">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 24 24"><path d="M16 1H4a2 2 0 00-2 2v14h2V3h12V1zm3 4H8a2 2 0 00-2 2v14a2 2 0 002 2h11a2 2 0 002-2V7a2 2 0 00-2-2zm0 16H8V7h11v14z"/></svg>
-                            Copy RSS link for any reader
-                        </button>
-                        <a class="np-link" href="rss.xml">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 24 24"><path d="M6.5 20.75A3.25 3.25 0 113.25 17.5a3.25 3.25 0 013.25 3.25zM0 8.18v4.81c6.05.06 10.96 4.97 11.02 11.01h4.82C15.78 15.26 8.72 8.22 0 8.18zM0 0v4.82C12.95 4.93 23.46 15.42 23.59 24h4.41C27.87 8.31 15.28-4.27 0-4.41z"/></svg>
-                            Open the raw feed
-                        </a>
-                        <a class="np-link" href="https://github.com/gogetasuperx/RSSuperx" target="_blank" rel="noopener">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 24 24"><path d="M20.5 11H19V7c0-1.1-.9-2-2-2h-4V3.5C13 2.12 11.88 1 10.5 1S8 2.12 8 3.5V5H4c-1.1 0-2 .9-2 2v3.8h1.5a2.7 2.7 0 010 5.4H2V20c0 1.1.9 2 2 2h3.8v-1.5a2.7 2.7 0 015.4 0V22H17c1.1 0 2-.9 2-2v-4h1.5a2.5 2.5 0 000-5z"/></svg>
-                            Install RSSuperx extension
-                        </a>
-                        <p class="np-state" id="npState">Alerts are off.</p>
-                    </div>
                 </div>
             </div>
             <div class="stat-strip mt-4">
                 <span class="stat s-total"><span class="pulse"></span><b id="stTotal">0</b> games archived</span>
-                <span class="stat s-week"><b id="stWeek">0</b> added this week</span>
+                <span class="stat s-week"><b id="stWeek">0</b> this week</span>
                 <span class="stat s-demo"><b id="stDemo">0</b> demos</span>
                 <span class="stat s-free"><b id="stFree">0</b> free</span>
                 <span class="stat s-access"><b id="stAccess">0</b> request access</span>
-                <span class="stat s-sync hide-sm" id="stSync" title="When this page was last generated">synced —</span>
+                <button class="stat s-sync" id="syncBtn" title="Click to check the live feed for games newer than this page">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 24 24"><path d="M17.65 6.35A8 8 0 1019.73 14h-2.08A6 6 0 1112 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+                    <span id="syncTxt">synced —</span>
+                </button>
             </div>
         </div>
     </header>
@@ -372,8 +386,7 @@
                 <div class="row">
                     <span class="filter-label">Fresh</span>
                     <button class="pill win-pill on" data-win="all">All time <span class="cnt"></span></button>
-                    <button class="pill unseen-pill" data-win="unseen">Unseen <span class="cnt"></span></button>
-                    <button class="pill win-pill" data-win="day">Last 24h <span class="cnt"></span></button>
+                    <button class="pill win-pill" data-win="today">Today <span class="cnt"></span></button>
                     <button class="pill win-pill" data-win="week">7 days <span class="cnt"></span></button>
                     <button class="pill win-pill" data-win="month">30 days <span class="cnt"></span></button>
                 </div>
@@ -412,11 +425,19 @@
     </div>
 
     <main class="container mx-auto px-4 py-8">
+        <div class="update-banner" id="updateBanner">
+            <span class="ub-dot"></span>
+            <span class="ub-text" id="ubText"></span>
+            <button class="act act-surprise" id="ubReload">Reload archive</button>
+            <button class="ub-x" id="ubClose" title="Dismiss" aria-label="Dismiss">×</button>
+        </div>
+
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 game-grid" id="grid">
             {% for game in games %}
             <a href="game_{{ game.appid }}.html" class="card{% if loop.index0 < 24 %} card-enter{% endif %}"{% if loop.index0 < 24 %} style="animation-delay:{{ (loop.index0 * 0.035)|round(3) }}s"{% endif %}
                data-appid="{{ game.appid }}" data-review="{{ game.review_type }}" data-tags="{{ game.tags | join('|') }}"
-               data-name="{{ game.name | lower | e }}" data-offer="{{ game.offer_type }}" data-ts="{{ game.first_seen|int }}">
+               data-name="{{ game.name | lower | e }}" data-offer="{{ game.offer_type }}"
+               data-ts="{{ game.first_seen|int }}" data-dated="{{ game.has_date }}">
                 <div class="relative">
                     <img src="{{ game.header_image }}" alt="{{ game.name | e }}" loading="lazy" class="w-full h-48 object-cover bg-slate-700" onerror="this.onerror=null;this.src='https://cdn.akamai.steamstatic.com/steam/apps/{{ game.appid }}/capsule_616x353.jpg';">
                     {% if game.review_type == 'Recommended' %}
@@ -426,6 +447,7 @@
                     {% elif game.review_type == 'Not Recommended' %}
                         <span class="badge badge-not-recommended">Not Recommended</span>
                     {% endif %}
+                    {% if not game.has_date %}<span class="badge-undated">NO DATE IN NOTE</span>{% endif %}
                 </div>
                 <div class="p-4 card-body">
                     <h2 class="text-lg font-semibold truncate mb-1">{{ game.name }}</h2>
@@ -455,6 +477,90 @@
     </main>
 </div>
 
+<div class="floating-panel" id="alertsPanel" role="dialog" aria-label="Alerts">
+    <p class="fp-title">🔔 Alerts</p>
+    <p class="fp-sub">This archive is a static page that rebuilds every couple of hours. These options tell you when games you have not seen yet go live.</p>
+    <div class="fp-row">
+        <div class="fp-row-txt">
+            <strong>Browser alerts</strong>
+            <span id="alertSub">While this tab stays open, it re-reads the feed every 10 minutes and pops a system notification when new games appear.</span>
+        </div>
+        <button class="switch" id="alertSwitch" role="switch" aria-checked="false" aria-label="Browser alerts"></button>
+    </div>
+    <button class="fp-link" id="checkNow">
+        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 24 24"><path d="M17.65 6.35A8 8 0 1019.73 14h-2.08A6 6 0 1112 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+        Check for new games right now
+    </button>
+    <div class="fp-hr"></div>
+    <button class="fp-link" id="copyFeed">
+        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 24 24"><path d="M16 1H4a2 2 0 00-2 2v14h2V3h12V1zm3 4H8a2 2 0 00-2 2v14a2 2 0 002 2h11a2 2 0 002-2V7a2 2 0 00-2-2zm0 16H8V7h11v14z"/></svg>
+        Copy RSS link for any reader
+    </button>
+    <a class="fp-link" href="https://github.com/gogetasuperx/RSSuperx" target="_blank" rel="noopener">
+        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 24 24"><path d="M20.5 11H19V7c0-1.1-.9-2-2-2h-4V3.5C13 2.12 11.88 1 10.5 1S8 2.12 8 3.5V5H4c-1.1 0-2 .9-2 2v3.8h1.5a2.7 2.7 0 010 5.4H2V20c0 1.1.9 2 2 2h3.8v-1.5a2.7 2.7 0 015.4 0V22H17c1.1 0 2-.9 2-2v-4h1.5a2.5 2.5 0 000-5z"/></svg>
+        Install the RSSuperx extension
+    </a>
+    <a class="fp-link" href="rss.xml">
+        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 24 24"><path d="M6.5 20.75A3.25 3.25 0 113.25 17.5a3.25 3.25 0 013.25 3.25zM0 8.18v4.81c6.05.06 10.96 4.97 11.02 11.01h4.82C15.78 15.26 8.72 8.22 0 8.18z"/></svg>
+        Open the raw feed
+    </a>
+    <p class="fp-state" id="alertState">Alerts are off.</p>
+</div>
+
+<div class="floating-panel" id="newsPanel" role="dialog" aria-label="What changed">
+    <p class="fp-title">📋 What changed</p>
+    <p class="fp-sub">Notes on this version, in plain language.</p>
+    <div class="log-item">
+        <span class="log-tag lt-fix">Fixed</span>
+        <div class="log-body">
+            <strong>Old games no longer jump to the top</strong>
+            <span>Reviews whose note has no readable date were being stamped with the build time, which pushed them above genuinely new ones. They are now parked at the bottom and marked "NO DATE IN NOTE". Existing bad timestamps are repaired automatically on the next build.</span>
+        </div>
+    </div>
+    <div class="log-item">
+        <span class="log-tag lt-fix">Fixed</span>
+        <div class="log-body">
+            <strong>Fresh filter now counts correctly</strong>
+            <span>Steam only exposes the review date, not the clock time, so a rolling "Last 24h" was never accurate. It is replaced with calendar buckets: Today, 7 days, 30 days.</span>
+        </div>
+    </div>
+    <div class="log-item">
+        <span class="log-tag lt-rm">Removed</span>
+        <div class="log-body">
+            <strong>Unseen filter and card dimming</strong>
+            <span>Gone, along with the "Last 24h" window.</span>
+        </div>
+    </div>
+    <div class="log-item">
+        <span class="log-tag lt-fix">Fixed</span>
+        <div class="log-body">
+            <strong>Panels open above the filter bar</strong>
+            <span>The alerts popover was trapped behind the sticky bar. Panels now live at the top layer and follow their button.</span>
+        </div>
+    </div>
+    <div class="log-item">
+        <span class="log-tag lt-chg">Changed</span>
+        <div class="log-body">
+            <strong>The mystery bell is now labelled "Alerts"</strong>
+            <span>It opens a panel that can notify you when new games land, copy the RSS link, or check for updates on demand. Every header button now carries a text label.</span>
+        </div>
+    </div>
+    <div class="log-item">
+        <span class="log-tag lt-new">New</span>
+        <div class="log-body">
+            <strong>Live update check</strong>
+            <span>The "synced" chip is clickable. It compares this page against the live feed and, if newer games exist, shows a reload banner. It also runs once automatically on load.</span>
+        </div>
+    </div>
+    <div class="log-item">
+        <span class="log-tag lt-new">New</span>
+        <div class="log-body">
+            <strong>Collapsible filter bar</strong>
+            <span>Filters fold into a single slim rail, auto-hide as you scroll down and return when you scroll up. The pin button locks them open. Press F to toggle.</span>
+        </div>
+    </div>
+</div>
+
 <div class="amb-chip" id="ambChip" aria-hidden="true">
     <img id="ambThumb" alt="" src="">
     <div>
@@ -469,80 +575,82 @@
 {% raw %}
 (function(){
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var NOW = Date.now()/1000;
-    var WIN = {all:Infinity, day:86400, week:604800, month:2592000};
-    var WIN_LABEL = {all:'All time', unseen:'Unseen', day:'Last 24h', week:'7 days', month:'30 days'};
+    var mid = new Date(); mid.setHours(0,0,0,0);
+    var MID = mid.getTime()/1000;
+    var WIN = {all:0, today:MID, week:MID-6*86400, month:MID-29*86400};
+    var WIN_LABEL = {all:'All time', today:'Today', week:'7 days', month:'30 days'};
     var OFFER_LABEL = {all:'All Offers', free:'Free', demo:'Demo', request_access:'Request Access',
         free_limited_play:'Free for limited time', free_limited_keep:'Free to keep (limited)'};
 
-    function lsGet(k, fb){ try{ var v=localStorage.getItem(k); return v===null?fb:v; }catch(e){ return fb; } }
-    function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
+    function lsGet(k,fb){ try{ var v=localStorage.getItem(k); return v===null?fb:v; }catch(e){ return fb; } }
+    function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
     function loadSet(k){ try{ return new Set(JSON.parse(localStorage.getItem(k)||'[]')); }catch(e){ return new Set(); } }
-    function saveSet(k, s){ try{ localStorage.setItem(k, JSON.stringify(Array.from(s).slice(-6000))); }catch(e){} }
+    function saveSet(k,s){ try{ localStorage.setItem(k, JSON.stringify(Array.from(s).slice(-4000))); }catch(e){} }
 
-    var SEEN_KEY='gx_seen_apps';
-    var seenApps = loadSet(SEEN_KEY);
-
-    var grid = document.getElementById('grid');
-    var nodes = Array.prototype.slice.call(grid.querySelectorAll('.card'));
-    var items = nodes.map(function(el){
+    var grid=document.getElementById('grid');
+    var nodes=Array.prototype.slice.call(grid.querySelectorAll('.card'));
+    var items=nodes.map(function(el){
         var h2=el.querySelector('h2'), im=el.querySelector('img');
         return {
-            el: el,
-            appid: el.getAttribute('data-appid')||'',
-            review: el.getAttribute('data-review')||'',
-            offer: el.getAttribute('data-offer')||'other',
-            tags: (el.getAttribute('data-tags')||'').split('|'),
-            name: el.getAttribute('data-name')||'',
-            title: h2?h2.textContent.trim():'',
-            art: im?im.getAttribute('src'):'',
-            ts: parseFloat(el.getAttribute('data-ts'))||0,
-            rank: 0
+            el:el, appid:el.getAttribute('data-appid')||'',
+            review:el.getAttribute('data-review')||'',
+            offer:el.getAttribute('data-offer')||'other',
+            tags:(el.getAttribute('data-tags')||'').split('|'),
+            name:el.getAttribute('data-name')||'',
+            title:h2?h2.textContent.trim():'',
+            art:im?im.getAttribute('src'):'',
+            ts:parseFloat(el.getAttribute('data-ts'))||0,
+            dated:el.getAttribute('data-dated')==='1',
+            rank:0
         };
     });
     items.forEach(function(it,i){ it.rank=i; });
-    var TOTAL = items.length;
+    var TOTAL=items.length;
+    var pageIds=new Set(items.map(function(i){return i.appid;}));
 
     items.forEach(function(it){
-        if(it.ts>0 && (NOW-it.ts)<=WIN.week){
+        if(it.dated && it.ts>=WIN.week){
             var b=document.createElement('span'); b.className='badge-new'; b.textContent='NEW';
             var host=it.el.querySelector('.relative'); if(host) host.appendChild(b);
         }
-        if(seenApps.has(it.appid)) it.el.classList.add('was-seen');
     });
 
-    document.getElementById('stTotal').textContent = TOTAL;
-    document.getElementById('stWeek').textContent = items.filter(function(i){return i.ts>0 && (NOW-i.ts)<=WIN.week;}).length;
-    document.getElementById('stDemo').textContent = items.filter(function(i){return i.offer==='demo';}).length;
-    document.getElementById('stFree').textContent = items.filter(function(i){return i.offer==='free';}).length;
-    document.getElementById('stAccess').textContent = items.filter(function(i){return i.offer==='request_access';}).length;
+    document.getElementById('stTotal').textContent=TOTAL;
+    document.getElementById('stWeek').textContent=items.filter(function(i){return i.dated && i.ts>=WIN.week;}).length;
+    document.getElementById('stDemo').textContent=items.filter(function(i){return i.offer==='demo';}).length;
+    document.getElementById('stFree').textContent=items.filter(function(i){return i.offer==='free';}).length;
+    document.getElementById('stAccess').textContent=items.filter(function(i){return i.offer==='request_access';}).length;
 
-    var buildTs = parseInt(document.body.getAttribute('data-build'),10);
-    var stSync = document.getElementById('stSync');
+    var toastBox=document.getElementById('toasts');
+    function toast(msg){
+        var t=document.createElement('div'); t.className='toast'; t.textContent=msg;
+        toastBox.appendChild(t);
+        setTimeout(function(){ t.classList.add('out'); setTimeout(function(){ if(t.parentNode) t.parentNode.removeChild(t); },320); },2200);
+        while(toastBox.children.length>3) toastBox.removeChild(toastBox.firstChild);
+    }
     function relTime(sec){
         if(sec<90) return 'just now';
         var m=Math.round(sec/60); if(m<60) return m+' min ago';
         var h=Math.round(m/60); if(h<36) return h+' h ago';
         return Math.round(h/24)+' d ago';
     }
-    function paintSync(){
-        if(!buildTs){ stSync.textContent='live archive'; return; }
-        var age = NOW - buildTs + (Date.now()/1000 - NOW);
-        stSync.textContent = 'synced '+relTime(Math.max(0,age));
-        stSync.title = 'This page was generated '+new Date(buildTs*1000).toLocaleString()+'. The archive rebuilds automatically every couple of hours.';
-    }
-    paintSync(); setInterval(paintSync, 60000);
 
+    var buildTs=parseInt(document.body.getAttribute('data-build'),10);
+    var syncBtn=document.getElementById('syncBtn'), syncTxt=document.getElementById('syncTxt');
+    function paintSync(){
+        if(!buildTs){ syncTxt.textContent='live archive'; return; }
+        syncTxt.textContent='synced '+relTime(Math.max(0, Date.now()/1000-buildTs));
+        syncBtn.title='Generated '+new Date(buildTs*1000).toLocaleString()+'. Click to check the live feed for newer games.';
+    }
+    paintSync(); setInterval(paintSync,60000);
+
+    /* ---------- filtering ---------- */
     var S={win:'all', review:'all', offer:'all', tag:'', sort:'new'};
     var counterEl=document.getElementById('counter'), emptyEl=document.getElementById('empty');
     var activeRow=document.getElementById('activeRow'), chipBox=document.getElementById('chipBox');
     var railChips=document.getElementById('railChips'), railBadge=document.getElementById('railBadge');
 
-    function inWin(it,w){
-        if(w==='all') return true;
-        if(w==='unseen') return !seenApps.has(it.appid);
-        return it.ts>0 && (NOW-it.ts)<=WIN[w];
-    }
+    function inWin(it,w){ return w==='all' || (it.dated && it.ts>=WIN[w]); }
     function match(it,skip){
         if(skip!=='win' && !inWin(it,S.win)) return false;
         if(skip!=='review' && S.review!=='all' && it.review!==S.review) return false;
@@ -569,12 +677,12 @@
         var visible=0;
         for(var i=0;i<items.length;i++){
             var ok=match(items[i]);
-            items[i].el.style.display = ok?'':'none';
+            items[i].el.style.display=ok?'':'none';
             if(ok) visible++;
         }
-        counterEl.textContent = visible+' / '+TOTAL;
+        counterEl.textContent=visible+' / '+TOTAL;
         emptyEl.classList.toggle('show', visible===0);
-        grid.style.display = visible===0?'none':'';
+        grid.style.display=visible===0?'none':'';
         updateCounts();
         var dims=activeDims();
         railBadge.textContent=dims.length;
@@ -586,7 +694,7 @@
         } else {
             dims.forEach(function(c){ chipBox.appendChild(chipNode(c)); railChips.appendChild(chipNode(c)); });
         }
-        activeRow.style.display = dims.length?'flex':'none';
+        activeRow.style.display=dims.length?'flex':'none';
     }
     function countFor(kind,value){
         var n=0;
@@ -619,7 +727,7 @@
     }
     function resetAll(){ S.win='all'; S.review='all'; S.offer='all'; S.tag=''; syncButtons(); render(); toast('Filters cleared'); }
 
-    function applySort(mode, announce){
+    function applySort(mode,announce){
         S.sort=mode;
         var arr=items.slice();
         if(mode==='new') arr.sort(function(a,b){ return (b.ts-a.ts)||(a.rank-b.rank); });
@@ -632,32 +740,23 @@
         if(announce) toast(mode==='shuffle'?'Shuffled the archive':'Sorted: '+({new:'Newest first',old:'Oldest first',name:'Name A–Z'})[mode]);
     }
 
-    var toastBox=document.getElementById('toasts');
-    function toast(msg){
-        var t=document.createElement('div'); t.className='toast'; t.textContent=msg;
-        toastBox.appendChild(t);
-        setTimeout(function(){ t.classList.add('out'); setTimeout(function(){ if(t.parentNode) t.parentNode.removeChild(t); },320); },2100);
-        while(toastBox.children.length>3) toastBox.removeChild(toastBox.firstChild);
-    }
-
-    /* ---- collapsible filter bar ---- */
+    /* ---------- collapsible bar ---------- */
     var bar=document.getElementById('filterBar'), railToggle=document.getElementById('railToggle'), pinBtn=document.getElementById('pinBtn');
-    var pinned = lsGet('gx_bar_pinned','0')==='1';
-    var autoBar = lsGet('gx_bar_auto','1')==='1';
-    var collapsed = lsGet('gx_bar_collapsed', window.innerWidth<1024?'1':'0')==='1';
+    var pinned=lsGet('gx_bar_pinned','0')==='1';
+    var autoBar=lsGet('gx_bar_auto','1')==='1';
+    var collapsed=lsGet('gx_bar_collapsed', window.innerWidth<1024?'1':'0')==='1';
     function paintBar(){
         if(pinned) collapsed=false;
         bar.classList.toggle('collapsed', collapsed);
         railToggle.setAttribute('aria-expanded', collapsed?'false':'true');
         pinBtn.classList.toggle('on', pinned);
-        pinBtn.title = pinned?'Filters locked open — click to allow auto-hide':'Lock the filter panel open';
+        pinBtn.title=pinned?'Filters locked open — click to allow auto-hide':'Lock the filter panel open';
         lsSet('gx_bar_collapsed', collapsed?'1':'0');
         lsSet('gx_bar_pinned', pinned?'1':'0');
         lsSet('gx_bar_auto', autoBar?'1':'0');
     }
     railToggle.addEventListener('click', function(){
-        if(pinned){ pinned=false; collapsed=true; }
-        else { collapsed=!collapsed; }
+        if(pinned){ pinned=false; collapsed=true; } else { collapsed=!collapsed; }
         autoBar=false; paintBar();
     });
     pinBtn.addEventListener('click', function(){
@@ -666,7 +765,7 @@
     });
     paintBar();
 
-    /* ---- ambient ---- */
+    /* ---------- ambient ---------- */
     var ambA=document.getElementById('ambA'), ambB=document.getElementById('ambB'), ambWrap=document.getElementById('ambWrap');
     var ambChip=document.getElementById('ambChip'), ambName=document.getElementById('ambName'), ambThumb=document.getElementById('ambThumb');
     var front=ambA, back=ambB, currentArt='', token=0;
@@ -703,15 +802,6 @@
     grid.addEventListener('mouseleave', function(){ lastEl=null; clearTimeout(hoverTimer); scheduleCycle(); });
     if(pool.length){ setAmbient(pool[0].art, pool[0].title); scheduleCycle(); }
 
-    /* ---- mark seen ---- */
-    grid.addEventListener('click', function(e){
-        var el=e.target.closest?e.target.closest('.card'):null;
-        if(!el) return;
-        if(e.target.closest('.tag-chip-btn')) return;
-        var id=el.getAttribute('data-appid');
-        if(id && !seenApps.has(id)){ seenApps.add(id); saveSet(SEEN_KEY, seenApps); el.classList.add('was-seen'); }
-    });
-
     var spotTimer=null;
     function surprise(){
         var vis=items.filter(function(i){ return match(i); });
@@ -745,17 +835,16 @@
     document.getElementById('emptyReset').addEventListener('click', resetAll);
 
     var densityBtn=document.getElementById('densityBtn');
-    var compactOn = lsGet('gx_density','0')==='1';
+    var compactOn=lsGet('gx_density','0')==='1';
     function paintDensity(){
         grid.classList.toggle('compact', compactOn);
         densityBtn.classList.toggle('on', compactOn);
-        densityBtn.innerHTML = (compactOn?'▤':'▦')+'<span class="hide-md">'+(compactOn?'Comfortable':'Compact')+'</span>';
+        densityBtn.innerHTML=(compactOn?'▤':'▦')+'<span class="hide-md">'+(compactOn?'Comfortable':'Compact')+'</span>';
         lsSet('gx_density', compactOn?'1':'0');
     }
     paintDensity();
     densityBtn.addEventListener('click', function(){ compactOn=!compactOn; paintDensity(); toast(compactOn?'Compact view — more games per screen':'Comfortable view'); });
 
-    var tagScroll=document.getElementById('tagScroll');
     function wheelH(el){
         el.addEventListener('wheel', function(e){
             if(el.scrollWidth<=el.clientWidth) return;
@@ -764,114 +853,155 @@
             e.preventDefault(); el.scrollLeft+=d;
         }, {passive:false});
     }
-    wheelH(tagScroll); wheelH(railChips);
+    wheelH(document.getElementById('tagScroll')); wheelH(railChips);
 
-    /* ---- notifications ---- */
-    var bellBtn=document.getElementById('bellBtn'), bellDot=document.getElementById('bellDot');
-    var panel=document.getElementById('notifPanel'), sw=document.getElementById('alertSwitch'), npState=document.getElementById('npState');
-    var npSub=document.getElementById('npAlertSub');
-    var ALERT_KEY='gx_alerts', FEED_KEY='gx_feed_guids', CHECK_KEY='gx_feed_check';
-    var feedTimer=null, feedSeen=loadSet(FEED_KEY);
-    var supported = ('Notification' in window) && ('fetch' in window) && (location.protocol==='https:'||location.hostname==='localhost');
+    /* ---------- top-layer panels ---------- */
+    var alertsBtn=document.getElementById('alertsBtn'), alertsPanel=document.getElementById('alertsPanel');
+    var newsBtn=document.getElementById('newsBtn'), newsPanel=document.getElementById('newsPanel');
+    var openPanel=null, openAnchor=null;
+    function placePanel(){
+        if(!openPanel||!openAnchor) return;
+        var r=openAnchor.getBoundingClientRect();
+        var w=openPanel.offsetWidth, h=openPanel.offsetHeight;
+        var left=Math.min(Math.max(8, r.right-w), Math.max(8, window.innerWidth-w-8));
+        var top=r.bottom+10;
+        if(top+h>window.innerHeight-8) top=Math.max(8, window.innerHeight-h-8);
+        openPanel.style.left=left+'px';
+        openPanel.style.top=top+'px';
+    }
+    function closePanels(){
+        alertsPanel.classList.remove('show'); newsPanel.classList.remove('show');
+        openPanel=null; openAnchor=null;
+    }
+    function togglePanel(panel, anchor){
+        var wasOpen = panel.classList.contains('show');
+        closePanels();
+        if(wasOpen) return;
+        panel.classList.add('show');
+        openPanel=panel; openAnchor=anchor;
+        placePanel();
+    }
+    alertsBtn.addEventListener('click', function(e){ e.stopPropagation(); togglePanel(alertsPanel, alertsBtn); document.getElementById('alertsDot').classList.remove('show'); paintAlerts(); });
+    newsBtn.addEventListener('click', function(e){ e.stopPropagation(); togglePanel(newsPanel, newsBtn); });
+    alertsPanel.addEventListener('click', function(e){ e.stopPropagation(); });
+    newsPanel.addEventListener('click', function(e){ e.stopPropagation(); });
+    document.addEventListener('click', closePanels);
 
+    /* ---------- live update check ---------- */
+    var banner=document.getElementById('updateBanner'), ubText=document.getElementById('ubText');
+    var checking=false;
+    function readFeed(){
+        return fetch('rss.xml',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(txt){
+            var doc=new DOMParser().parseFromString(txt,'text/xml');
+            if(doc.getElementsByTagName('parsererror').length) return [];
+            return Array.prototype.slice.call(doc.getElementsByTagName('item')).map(function(n){
+                var t=n.getElementsByTagName('title')[0], l=n.getElementsByTagName('link')[0];
+                var link=l?l.textContent:'';
+                var m=link.match(/game_(\d+)\.html/);
+                return {id:m?m[1]:'', title:t?t.textContent:'New game', link:link};
+            }).filter(function(x){ return !!x.id; });
+        });
+    }
+    function checkUpdates(manual){
+        if(checking) return;
+        checking=true; syncBtn.classList.add('busy');
+        readFeed().then(function(list){
+            var fresh=list.filter(function(x){ return !pageIds.has(x.id); });
+            if(fresh.length){
+                ubText.textContent=fresh.length+' newer game'+(fresh.length>1?'s are':' is')+' live: '+fresh.slice(0,3).map(function(f){return f.title;}).join(' · ');
+                banner.classList.add('show');
+                document.getElementById('alertsDot').classList.add('show');
+                if(manual) toast(fresh.length+' new game'+(fresh.length>1?'s':'')+' available');
+            } else if(manual){
+                toast('You are looking at the newest archive');
+            }
+        }).catch(function(){ if(manual) toast('Could not reach the feed just now'); })
+          .then(function(){ checking=false; syncBtn.classList.remove('busy'); });
+    }
+    syncBtn.addEventListener('click', function(){ checkUpdates(true); });
+    document.getElementById('checkNow').addEventListener('click', function(){ checkUpdates(true); });
+    document.getElementById('ubClose').addEventListener('click', function(){ banner.classList.remove('show'); });
+    document.getElementById('ubReload').addEventListener('click', function(){
+        location.href=location.pathname+'?t='+Date.now();
+    });
+
+    /* ---------- browser alerts ---------- */
+    var sw=document.getElementById('alertSwitch'), alertState=document.getElementById('alertState'), alertSub=document.getElementById('alertSub');
+    var ALERT_KEY='gx_alerts', FEED_KEY='gx_feed_ids', CHECK_KEY='gx_feed_check';
+    var feedTimer=null, feedIds=loadSet(FEED_KEY);
+    var supported=('Notification' in window)&&('fetch' in window)&&(location.protocol==='https:'||location.hostname==='localhost');
     function alertsOn(){ return supported && lsGet(ALERT_KEY,'0')==='1' && Notification.permission==='granted'; }
     function paintAlerts(){
         var on=alertsOn();
-        sw.classList.toggle('on', on);
-        sw.setAttribute('aria-checked', on?'true':'false');
-        bellBtn.classList.toggle('on', on);
+        sw.classList.toggle('on',on); sw.setAttribute('aria-checked', on?'true':'false');
+        alertsBtn.classList.toggle('on',on);
         if(!supported){
-            npState.textContent='This browser cannot show alerts here. Use the RSS link or the extension.';
-            npSub.textContent='Not available in this browser.';
-            sw.style.opacity='.45'; sw.style.cursor='not-allowed';
-            return;
+            alertState.textContent='This browser cannot show alerts here. Use the RSS link or the extension instead.';
+            alertSub.textContent='Unavailable in this browser.';
+            sw.style.opacity='.45'; sw.style.cursor='not-allowed'; return;
         }
         if(Notification.permission==='denied'){
-            npState.textContent='Alerts are blocked in your browser settings for this site.';
-            npSub.textContent='Blocked — allow notifications for this site to enable.';
-            return;
+            alertState.textContent='Notifications are blocked for this site in your browser settings.';
+            alertSub.textContent='Blocked — allow notifications for this site to enable.'; return;
         }
         if(on){
             var last=parseInt(lsGet(CHECK_KEY,'0'),10);
-            npState.textContent='Watching the feed · last check '+(last?relTime(Date.now()/1000-last):'pending')+'.';
-            npSub.textContent='Checks the feed every 10 min while this tab is open.';
+            alertState.textContent='Watching · last check '+(last?relTime(Date.now()/1000-last):'pending')+'.';
         } else {
-            npState.textContent='Alerts are off.';
-            npSub.textContent='Checks the feed every 10 min while this tab is open.';
+            alertState.textContent='Alerts are off.';
         }
     }
-    function checkFeed(initial){
+    function pollFeed(seedOnly){
         if(!alertsOn()) return;
-        fetch('rss.xml', {cache:'no-store'}).then(function(r){ return r.text(); }).then(function(txt){
-            var doc=new DOMParser().parseFromString(txt,'text/xml');
-            if(doc.getElementsByTagName('parsererror').length) return;
-            var nodes=Array.prototype.slice.call(doc.getElementsByTagName('item'));
-            var found=[];
-            nodes.forEach(function(n){
-                var g=n.getElementsByTagName('guid')[0], t=n.getElementsByTagName('title')[0], l=n.getElementsByTagName('link')[0];
-                var id=g?g.textContent:(l?l.textContent:'');
-                if(!id) return;
-                if(!feedSeen.has(id)) found.push({id:id, title:t?t.textContent:'New game', link:l?l.textContent:''});
-            });
-            var first = feedSeen.size===0;
-            found.forEach(function(f){ feedSeen.add(f.id); });
-            saveSet(FEED_KEY, feedSeen);
-            lsSet(CHECK_KEY, String(Math.floor(Date.now()/1000)));
-            if(!first && found.length){
-                var body=found.slice(0,3).map(function(f){return f.title;}).join(' · ');
+        readFeed().then(function(list){
+            var first=feedIds.size===0, found=[];
+            list.forEach(function(x){ if(!feedIds.has(x.id)){ feedIds.add(x.id); found.push(x); } });
+            saveSet(FEED_KEY,feedIds);
+            lsSet(CHECK_KEY,String(Math.floor(Date.now()/1000)));
+            if(!first && !seedOnly && found.length){
                 try{
-                    var n=new Notification(found.length+' new game'+(found.length>1?'s':'')+' on GogetaSuperx', {body:body, tag:'gx-new'});
-                    n.onclick=function(){ window.focus(); if(found[0].link) window.location.href=found[0].link; n.close(); };
+                    var n=new Notification(found.length+' new game'+(found.length>1?'s':'')+' on GogetaSuperx',{
+                        body:found.slice(0,3).map(function(f){return f.title;}).join(' · '), tag:'gx-new'
+                    });
+                    n.onclick=function(){ window.focus(); if(found[0].link) location.href=found[0].link; n.close(); };
                 }catch(e){}
-                bellDot.classList.add('show');
+                document.getElementById('alertsDot').classList.add('show');
                 toast('🔔 '+found.length+' new game'+(found.length>1?'s':'')+' just landed');
+                checkUpdates(false);
             }
-            if(!initial) paintAlerts();
+            paintAlerts();
         }).catch(function(){});
     }
-    function startFeed(){ stopFeed(); if(!alertsOn()) return; checkFeed(true); feedTimer=setInterval(function(){ checkFeed(false); }, 600000); }
+    function startFeed(){ stopFeed(); if(!alertsOn()) return; pollFeed(true); feedTimer=setInterval(function(){ pollFeed(false); },600000); }
     function stopFeed(){ if(feedTimer){ clearInterval(feedTimer); feedTimer=null; } }
-
     sw.addEventListener('click', function(){
         if(!supported){ toast('Alerts unavailable here — use RSS or the extension'); return; }
         if(alertsOn()){ lsSet(ALERT_KEY,'0'); stopFeed(); paintAlerts(); toast('Browser alerts off'); return; }
         if(Notification.permission==='denied'){ paintAlerts(); toast('Notifications are blocked in browser settings'); return; }
         Notification.requestPermission().then(function(p){
-            if(p==='granted'){ lsSet(ALERT_KEY,'1'); feedSeen=new Set(); saveSet(FEED_KEY,feedSeen); startFeed(); toast('Browser alerts on — watching for new games'); }
+            if(p==='granted'){ lsSet(ALERT_KEY,'1'); feedIds=new Set(); saveSet(FEED_KEY,feedIds); startFeed(); toast('Alerts on — watching for new games'); }
             else { lsSet(ALERT_KEY,'0'); toast('Permission not granted'); }
             paintAlerts();
         }).catch(function(){ toast('Could not request permission'); });
     });
-
     document.getElementById('copyFeed').addEventListener('click', function(){
         var url=new URL('rss.xml', location.href).href;
         function done(){ toast('RSS link copied'); }
-        if(navigator.clipboard && navigator.clipboard.writeText){
-            navigator.clipboard.writeText(url).then(done).catch(function(){ fallback(); });
-        } else fallback();
         function fallback(){
             var ta=document.createElement('textarea'); ta.value=url; ta.style.position='fixed'; ta.style.opacity='0';
             document.body.appendChild(ta); ta.select();
             try{ document.execCommand('copy'); done(); }catch(e){ toast(url); }
             document.body.removeChild(ta);
         }
+        if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done).catch(fallback);
+        else fallback();
     });
-
-    function closePanel(){ panel.classList.remove('show'); }
-    bellBtn.addEventListener('click', function(e){
-        e.stopPropagation();
-        var open=panel.classList.toggle('show');
-        if(open){ bellDot.classList.remove('show'); paintAlerts(); }
-    });
-    panel.addEventListener('click', function(e){ e.stopPropagation(); });
-    document.addEventListener('click', closePanel);
     paintAlerts(); startFeed();
 
     document.addEventListener('visibilitychange', function(){
         if(document.hidden){ stopCycle(); clearTimeout(idleTimer); }
-        else { scheduleCycle(); paintSync(); if(alertsOn()) checkFeed(false); }
+        else { scheduleCycle(); paintSync(); if(alertsOn()) pollFeed(false); }
     });
-
     document.addEventListener('keydown', function(e){
         var tag=(e.target.tagName||'').toLowerCase();
         if(tag==='input'||tag==='select'||tag==='textarea') return;
@@ -879,7 +1009,7 @@
         if(k==='r'){ e.preventDefault(); surprise(); }
         else if(k==='s'){ e.preventDefault(); document.getElementById('sortSel').value='shuffle'; applySort('shuffle',true); }
         else if(k==='f'){ e.preventDefault(); railToggle.click(); }
-        else if(e.key==='Escape'){ if(panel.classList.contains('show')) closePanel(); else resetAll(); }
+        else if(e.key==='Escape'){ if(openPanel) closePanels(); else resetAll(); }
     });
 
     var backToTop=document.getElementById('backToTop'), ticking=false, lastY=window.scrollY||0;
@@ -889,13 +1019,15 @@
             var y=window.scrollY||0;
             backToTop.classList.toggle('show', y>600);
             if(!reduce) ambWrap.style.transform='translate3d(0,'+Math.min(y*0.05,150)+'px,0)';
-            if(autoBar && !pinned){
-                if(y>320 && y>lastY+4 && !collapsed){ collapsed=true; paintBar(); }
-                else if((y<lastY-4 || y<160) && collapsed){ collapsed=false; paintBar(); }
+            if(autoBar&&!pinned){
+                if(y>320&&y>lastY+4&&!collapsed){ collapsed=true; paintBar(); }
+                else if((y<lastY-4||y<160)&&collapsed){ collapsed=false; paintBar(); }
             }
+            if(openPanel) placePanel();
             lastY=y; ticking=false;
         });
     }, {passive:true});
+    window.addEventListener('resize', function(){ if(openPanel) placePanel(); });
     backToTop.addEventListener('click', function(){ window.scrollTo({top:0,behavior:reduce?'auto':'smooth'}); });
 
     setTimeout(function(){
@@ -903,12 +1035,7 @@
     },1600);
 
     syncButtons(); render();
-
-    var unseenCount = items.filter(function(i){ return !seenApps.has(i.appid); }).length;
-    if(lsGet('gx_visited','0')==='1' && unseenCount>0 && unseenCount<TOTAL){
-        setTimeout(function(){ toast('👀 '+unseenCount+' game'+(unseenCount>1?'s':'')+' you have not opened yet'); },1200);
-    }
-    lsSet('gx_visited','1');
+    setTimeout(function(){ checkUpdates(false); }, 1800);
 })();
 {% endraw %}
 </script>
