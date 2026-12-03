@@ -66,9 +66,10 @@
         background:rgba(22,31,56,.72);border:1px solid var(--line-2);white-space:nowrap}
     .stat b{font-variant-numeric:tabular-nums;font-size:.78rem}
     .s-total{color:#a5f3fc;border-color:rgba(34,211,238,.38)}
+    .s-week{color:#f0abfc;border-color:rgba(217,70,239,.38)}
     .s-demo{color:#fcd34d;border-color:rgba(245,158,11,.38)}
     .s-free{color:#86efac;border-color:rgba(34,197,94,.38)}
-    .s-week{color:#f0abfc;border-color:rgba(217,70,239,.38)}
+    .s-access{color:#c4b5fd;border-color:rgba(167,139,250,.42)}
     .pulse{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 0 0 currentColor;animation:pulse 2.4s infinite}
     @keyframes pulse{70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
     .header-icon{color:var(--muted);transition:transform .2s,color .2s;display:block}
@@ -268,6 +269,7 @@
                 <span class="stat s-week"><b id="stWeek">0</b> added this week</span>
                 <span class="stat s-demo"><b id="stDemo">0</b> demos</span>
                 <span class="stat s-free"><b id="stFree">0</b> free</span>
+                <span class="stat s-access"><b id="stAccess">0</b> request access</span>
             </div>
         </div>
     </header>
@@ -420,6 +422,7 @@
     document.getElementById('stWeek').textContent = items.filter(function(i){return i.ts>0 && (NOW-i.ts)<=WIN.week;}).length;
     document.getElementById('stDemo').textContent = items.filter(function(i){return i.offer==='demo';}).length;
     document.getElementById('stFree').textContent = items.filter(function(i){return i.offer==='free';}).length;
+    document.getElementById('stAccess').textContent = items.filter(function(i){return i.offer==='request_access';}).length;
 
     var S = {win:'all', review:'all', offer:'all', tag:'', sort:'new'};
     var counterEl = document.getElementById('counter');
