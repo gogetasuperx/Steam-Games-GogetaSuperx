@@ -20,6 +20,10 @@
         .filter-btn { padding: 6px 14px; border-radius: 9999px; font-weight: 600; font-size: 0.8rem; background: #1e293b; color: #94a3b8; border: 1px solid #334155; transition: all 0.2s; cursor: pointer; }
         .filter-btn:hover { color: white; border-color: #3b82f6; }
         .filter-active { background: #3b82f6; color: white; border-color: #3b82f6; }
+        .tag-filter-btn { padding: 4px 12px; border-radius: 9999px; font-weight: 600; font-size: 0.75rem; background: #1e293b; color: #94a3b8; border: 1px solid #334155; transition: all 0.2s; cursor: pointer; }
+        .tag-filter-btn:hover { color: white; border-color: #3b82f6; }
+        .tag-filter-active { background: #3b82f6; color: white; border-color: #3b82f6; }
+        .filter-label { color: #64748b; font-size: 0.8rem; font-weight: 600; align-self: center; margin-right: 4px; }
         .header-icon { transition: all 0.2s; }
         .header-icon:hover { transform: scale(1.1); }
         .rss-icon:hover { color: #f97316; }
@@ -55,16 +59,26 @@
     </header>
 
     <main class="container mx-auto px-4 py-8">
-        <div class="flex flex-wrap gap-3 mb-6">
+        <!-- Review type filter -->
+        <div class="flex flex-wrap gap-3 mb-4">
             <button class="filter-btn filter-active" data-filter="all">All</button>
             <button class="filter-btn" data-filter="Recommended">Recommended</button>
             <button class="filter-btn" data-filter="Informational">Info</button>
             <button class="filter-btn" data-filter="Not Recommended">Not Recommended</button>
         </div>
 
+        <!-- Tag filter -->
+        <div class="flex flex-wrap gap-2 mb-6 items-center">
+            <span class="filter-label">Tags:</span>
+            <button class="tag-filter-btn tag-filter-active" data-tag="">All Tags</button>
+            {% for tag in tags %}
+            <button class="tag-filter-btn" data-tag="{{ tag }}">{{ tag }}</button>
+            {% endfor %}
+        </div>
+
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
             {% for game in games %}
-            <a href="game_{{ game.appid }}.html" class="card block" data-review="{{ game.review_type }}">
+            <a href="game_{{ game.appid }}.html" class="card block" data-review="{{ game.review_type }}" data-tags="{{ game.tags | join('|') }}">
                 <div class="relative">
                     <img src="{{ game.header_image }}" alt="{{ game.name }}" loading="lazy" class="w-full h-48 object-cover bg-slate-700" onerror="this.onerror=null;this.src='https://cdn.akamai.steamstatic.com/steam/apps/{{ game.appid }}/capsule_616x353.jpg';">
                     {% if game.review_type == 'Recommended' %}
@@ -96,18 +110,33 @@
     </main>
 
     <script>
+        var activeReview = 'all';
+        var activeTag = '';
+
+        function applyFilters() {
+            document.querySelectorAll('.card').forEach(function(card) {
+                var matchesReview = (activeReview === 'all' || card.getAttribute('data-review') === activeReview);
+                var tags = (card.getAttribute('data-tags') || '').split('|');
+                var matchesTag = (activeTag === '' || tags.indexOf(activeTag) !== -1);
+                card.style.display = (matchesReview && matchesTag) ? '' : 'none';
+            });
+        }
+
         document.querySelectorAll('.filter-btn').forEach(function(btn) {
             btn.addEventListener('click', function() {
                 document.querySelectorAll('.filter-btn').forEach(function(b) { b.classList.remove('filter-active'); });
                 btn.classList.add('filter-active');
-                var f = btn.getAttribute('data-filter');
-                document.querySelectorAll('.card').forEach(function(card) {
-                    if (f === 'all' || card.getAttribute('data-review') === f) {
-                        card.style.display = '';
-                    } else {
-                        card.style.display = 'none';
-                    }
-                });
+                activeReview = btn.getAttribute('data-filter');
+                applyFilters();
+            });
+        });
+
+        document.querySelectorAll('.tag-filter-btn').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.tag-filter-btn').forEach(function(b) { b.classList.remove('tag-filter-active'); });
+                btn.classList.add('tag-filter-active');
+                activeTag = btn.getAttribute('data-tag');
+                applyFilters();
             });
         });
     </script>
