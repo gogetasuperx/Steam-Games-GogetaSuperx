@@ -20,6 +20,10 @@ HEADERS = {
 DATA_DIR = "data"
 OUTPUT_DIR = "public"
 
+# Reviews whose note carries no readable date are parked in this old bucket so they
+# can never float to the top of the archive or pollute the freshness windows.
+UNKNOWN_TS_BASE = 946684800  # 2000-01-01
+
 os.makedirs(DATA_DIR, exist_ok=True)
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
@@ -29,6 +33,16 @@ def set_session_cookies(session):
     session.cookies.set('birthtime', '283993200', domain='store.steampowered.com', path='/')
     session.cookies.set('lastagecheckage', '1-0-1979', domain='store.steampowered.com', path='/')
     return session
+
+def note_date_ts(desc):
+    if not desc: return 0
+    head = desc.split(' - ')[0].strip()
+    for fmt in ("%d %B %Y", "%d %b %Y"):
+        try:
+            return datetime.datetime.strptime(head, fmt).timestamp()
+        except Exception:
+            pass
+    return 0
 
 def classify_offer(price, purchase_text='', curator_desc=''):
     d = (curator_desc or '').lower()
@@ -70,25 +84,24 @@ def parse_recommendations(soup, start_index):
         elif rec.find('span', class_='color_not_recommended'): review_type = "Not Recommended"
         desc_div = rec.find('div', class_='recommendation_desc')
         curator_desc = desc_div.get_text(strip=True) if desc_div else ""
-        review_date_ts = 0
-        date_span = rec.find('span', class_='curator_review_date')
-        if curator_desc:
-            try:
-                ds = curator_desc.split(' - ')[0].strip()
-                dt = datetime.datetime.strptime(ds, "%d %B %Y")
-                review_date_ts = dt.timestamp()
-            except: pass
-        if review_date_ts == 0 and date_span:
-            try:
-                ds = date_span.get_text(strip=True)
-                dt = datetime.datetime.strptime(f"{ds} {datetime.datetime.now().year}", "%d %B %Y")
-                review_date_ts = dt.timestamp()
-            except: pass
+
+        review_date_ts = note_date_ts(curator_desc)
+        if review_date_ts == 0:
+            date_span = rec.find('span', class_='curator_review_date')
+            if date_span:
+                try:
+                    ds = date_span.get_text(strip=True)
+                    dt = datetime.datetime.strptime(f"{ds} {datetime.datetime.now().year}", "%d %B %Y")
+                    review_date_ts = dt.timestamp()
+                except Exception:
+                    pass
+
         yt_link = ""
         readmore = rec.find('div', class_='recommendation_readmore')
         if readmore:
             yt_a = readmore.find('a')
             if yt_a and 'youtu' in yt_a.get('href', ''): yt_link = yt_a.get('href')
+
         entries.append({'appid': appid, 'review_type': review_type,
                         'curator_desc': curator_desc, 'yt_link': yt_link,
                         'review_date_ts': review_date_ts,
@@ -234,7 +247,8 @@ def load_saved_games():
                 try:
                     with open(os.path.join(DATA_DIR, fname)) as f:
                         saved[fname[:-5]] = json.load(f)
-                except: pass
+                except Exception:
+                    pass
     return saved
 
 def generate_rss(site_games):
@@ -277,20 +291,23 @@ def build_site(reviews):
     env = Environment(loader=FileSystemLoader('.'))
     index_tpl = env.get_template('index_tpl.html')
     game_tpl = env.get_template('game_tpl.html')
-    now = time.time()
     new_count = 0
+
     for idx, r in enumerate(reviews):
         appid = r['appid']
-        sort_ts = r.get('review_date_ts', 0)
-        if sort_ts == 0:
-            rank = r.get('review_rank', idx)
-            sort_ts = now - (rank * 60)
+        rank = r.get('review_rank', idx)
+        note_ts = r.get('review_date_ts', 0)
+
         if appid in saved:
             saved[appid]['review_type'] = r['review_type']
             saved[appid]['curator_desc'] = r['curator_desc']
             saved[appid]['yt_link'] = r['yt_link']
-            saved[appid]['first_seen'] = sort_ts
-            saved[appid]['review_rank'] = r.get('review_rank', idx)
+            saved[appid]['review_rank'] = rank
+            if note_ts > 0:
+                saved[appid]['note_ts'] = note_ts
+            elif 'note_ts' not in saved[appid]:
+                saved[appid]['note_ts'] = note_date_ts(saved[appid].get('curator_desc', ''))
+
             if saved[appid].get('name') == 'Unknown Game (Fetch Failed)':
                 print(f"Retrying fetch for previously failed game {appid}...")
                 steam = fetch_steam_data(appid)
@@ -299,8 +316,8 @@ def build_site(reviews):
                     steam['review_type'] = r['review_type']
                     steam['curator_desc'] = r['curator_desc']
                     steam['yt_link'] = r['yt_link']
-                    steam['first_seen'] = sort_ts
-                    steam['review_rank'] = r.get('review_rank', idx)
+                    steam['review_rank'] = rank
+                    steam['note_ts'] = note_ts if note_ts > 0 else note_date_ts(r['curator_desc'])
                     saved[appid] = steam
         else:
             print(f"Fetching NEW game {appid}...")
@@ -316,14 +333,32 @@ def build_site(reviews):
             steam['review_type'] = r['review_type']
             steam['curator_desc'] = r['curator_desc']
             steam['yt_link'] = r['yt_link']
-            steam['first_seen'] = sort_ts
-            steam['review_rank'] = r.get('review_rank', idx)
+            steam['review_rank'] = rank
+            steam['note_ts'] = note_ts if note_ts > 0 else note_date_ts(r['curator_desc'])
             saved[appid] = steam
             new_count += 1
             time.sleep(1.5)
+
         with open(os.path.join(DATA_DIR, f"{appid}.json"), 'w') as f:
             json.dump(saved[appid], f)
-    print(f"Added {new_count} new games. Total saved: {len(saved)}")
+
+    # Self-healing pass: every timestamp is derived only from a real note date.
+    # Anything undated (or previously written with a synthetic "now") is repaired
+    # into the old bucket so it can never appear as a fresh review.
+    repaired = 0
+    for appid, d in saved.items():
+        nts = d.get('note_ts') or note_date_ts(d.get('curator_desc', ''))
+        rank = d.get('review_rank', 999999)
+        target = nts if nts > 0 else (UNKNOWN_TS_BASE - rank)
+        if abs((d.get('first_seen') or 0) - target) > 1:
+            repaired += 1
+        d['note_ts'] = nts
+        d['first_seen'] = target
+        with open(os.path.join(DATA_DIR, f"{appid}.json"), 'w') as f:
+            json.dump(d, f)
+
+    print(f"Added {new_count} new games. Total saved: {len(saved)}. Timestamps repaired: {repaired}")
+
     site_games = []
     for appid, d in saved.items():
         game_info = {'appid': appid, 'name': d.get('name'), 'header_image': d.get('header_image'),
@@ -335,9 +370,11 @@ def build_site(reviews):
             'release_date': d.get('release_date'), 'review_type': d.get('review_type'),
             'curator_desc': d.get('curator_desc'), 'yt_id': get_yt_id(d.get('yt_link')),
             'first_seen': d.get('first_seen', 0),
+            'has_date': 1 if (d.get('note_ts') or 0) > 0 else 0,
             'review_rank': d.get('review_rank', 999999)}
         site_games.append(game_info)
         game_tpl.stream(game=game_info).dump(os.path.join(OUTPUT_DIR, f"game_{appid}.html"))
+
     site_games.sort(key=lambda g: (-(g.get('first_seen') or 0), g.get('review_rank', 999999)))
 
     tag_counter = Counter()
