@@ -8,6 +8,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
+{% raw %}
     :root{
         --void:#04060d; --deep:#0a1020; --surface:#161f38; --surface-2:#1e2a4a;
         --line:rgba(255,255,255,.08); --line-2:rgba(255,255,255,.16);
@@ -23,7 +24,7 @@
     ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--blue),var(--violet));border-radius:99px;border:3px solid var(--void)}
     ::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--cyan),var(--magenta))}
 
-    /* ================= ambient background ================= */
+    /* ambient background */
     .bg-root{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
     .bg-base{position:absolute;inset:0;background:
         radial-gradient(125% 95% at 10% -5%,#1b2f6b 0%,transparent 55%),
@@ -49,7 +50,7 @@
         background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
     .page{position:relative;z-index:1}
 
-    /* ================= header ================= */
+    /* header */
     .site-head{padding:24px 0 20px;border-bottom:1px solid var(--line);
         background:linear-gradient(180deg,rgba(8,13,28,.78),rgba(8,13,28,.3));backdrop-filter:blur(12px);
         animation:fadeDown .7s cubic-bezier(.2,.7,.3,1) both}
@@ -75,7 +76,7 @@
     .rss-icon:hover{color:#fb923c}
     .extension-icon:hover{color:var(--blue-lt)}
 
-    /* ================= filter bar ================= */
+    /* filter bar */
     .filter-bar{position:sticky;top:0;z-index:30;padding:11px 0;border-bottom:1px solid var(--line);
         background:rgba(6,9,20,.86);backdrop-filter:blur(16px);box-shadow:0 10px 30px -18px rgba(0,0,0,.9);
         animation:fadeDown .7s .07s cubic-bezier(.2,.7,.3,1) both}
@@ -142,7 +143,7 @@
         background:rgba(239,68,68,.16);border:1px solid rgba(239,68,68,.45);color:#fca5a5}
     .reset-all:hover{background:var(--red);color:#fff}
 
-    /* ================= cards ================= */
+    /* cards */
     .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;position:relative;
         transition:transform .3s cubic-bezier(.2,.7,.3,1),box-shadow .3s,border-color .3s;display:block;text-decoration:none;color:inherit}
     .card:hover{transform:translateY(-7px) scale(1.025);border-color:rgba(96,165,250,.6);
@@ -166,16 +167,18 @@
     .tag-chip-btn{cursor:pointer;border:none;font-family:inherit;transition:.15s}
     .tag-chip-btn:hover{background:linear-gradient(100deg,var(--blue),var(--violet));color:#fff;transform:translateY(-1px)}
 
-    #grid.compact{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-    @media(min-width:640px){#grid.compact{grid-template-columns:repeat(3,minmax(0,1fr))}}
-    @media(min-width:768px){#grid.compact{grid-template-columns:repeat(5,minmax(0,1fr))}}
-    @media(min-width:1280px){#grid.compact{grid-template-columns:repeat(7,minmax(0,1fr))}}
-    #grid.compact img{height:96px}
-    #grid.compact .card-body{padding:9px}
-    #grid.compact .card-body h2{font-size:.78rem}
-    #grid.compact .curator-note,#grid.compact .card-tags,#grid.compact .card-meta{display:none}
-    #grid.compact .badge{font-size:.55rem;padding:2px 6px;top:5px;right:5px}
-    #grid.compact .badge-new{font-size:.5rem;padding:2px 5px;top:5px;left:5px}
+    .game-grid.compact{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    @media(min-width:640px){ .game-grid.compact{grid-template-columns:repeat(3,minmax(0,1fr))} }
+    @media(min-width:768px){ .game-grid.compact{grid-template-columns:repeat(5,minmax(0,1fr))} }
+    @media(min-width:1280px){ .game-grid.compact{grid-template-columns:repeat(7,minmax(0,1fr))} }
+    .game-grid.compact img{height:96px}
+    .game-grid.compact .card-body{padding:9px}
+    .game-grid.compact .card-body h2{font-size:.78rem}
+    .game-grid.compact .curator-note,
+    .game-grid.compact .card-tags,
+    .game-grid.compact .card-meta{display:none}
+    .game-grid.compact .badge{font-size:.55rem;padding:2px 6px;top:5px;right:5px}
+    .game-grid.compact .badge-new{font-size:.5rem;padding:2px 5px;top:5px;left:5px}
 
     .empty{display:none;text-align:center;padding:70px 20px}
     .empty.show{display:block;animation:cardIn .45s both}
@@ -183,7 +186,7 @@
     .empty h3{font-size:1.3rem;font-weight:900;margin:14px 0 6px}
     .empty p{color:var(--muted);font-size:.9rem;margin:0 0 20px}
 
-    /* ================= floats ================= */
+    /* floats */
     .amb-chip{position:fixed;left:18px;bottom:18px;z-index:35;display:flex;align-items:center;gap:9px;
         padding:6px 14px 6px 6px;border-radius:99px;background:rgba(6,9,20,.85);backdrop-filter:blur(12px);
         border:1px solid var(--line-2);max-width:min(340px,58vw);opacity:0;transition:opacity .5s;pointer-events:none}
@@ -220,6 +223,7 @@
     @media (prefers-reduced-motion:reduce){
         *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
     }
+{% endraw %}
 </style>
 </head>
 <body>
@@ -270,7 +274,6 @@
 
     <div class="filter-bar">
         <div class="container mx-auto px-4">
-            <!-- discovery controls -->
             <div class="row">
                 <span class="filter-label">Fresh</span>
                 <button class="pill win-pill on" data-win="all">All time <span class="cnt"></span></button>
@@ -287,7 +290,6 @@
                 <button class="act act-ghost" id="densityBtn" title="Toggle card density">▦ Compact</button>
                 <span class="counter" id="counter">Showing …</span>
             </div>
-            <!-- review type -->
             <div class="row">
                 <span class="filter-label">Verdict</span>
                 <button class="pill filter-all on" data-filter="all">All <span class="cnt"></span></button>
@@ -295,7 +297,6 @@
                 <button class="pill filter-info" data-filter="Informational">Info <span class="cnt"></span></button>
                 <button class="pill filter-not-recommended" data-filter="Not Recommended">Not Recommended <span class="cnt"></span></button>
             </div>
-            <!-- offers -->
             <div class="row">
                 <span class="filter-label">Offer</span>
                 <button class="pill offer-btn on" data-offer="all">All Offers <span class="cnt"></span></button>
@@ -305,7 +306,6 @@
                 <button class="pill offer-btn" data-offer="free_limited_play">Free for limited time <span class="cnt"></span></button>
                 <button class="pill offer-btn" data-offer="free_limited_keep">Free to keep (limited) <span class="cnt"></span></button>
             </div>
-            <!-- tags -->
             <div class="row">
                 <span class="filter-label">Tags</span>
                 <button class="tag-filter-btn on" data-tag="">All Tags</button>
@@ -315,7 +315,6 @@
                     {% endfor %}
                 </div>
             </div>
-            <!-- active filters -->
             <div class="row active-row" id="activeRow">
                 <span class="filter-label">Active</span>
                 <div class="row" id="chipBox" style="gap:6px"></div>
@@ -325,7 +324,7 @@
     </div>
 
     <main class="container mx-auto px-4 py-8">
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6" id="grid">
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 game-grid" id="grid">
             {% for game in games %}
             <a href="game_{{ game.appid }}.html" class="card{% if loop.index0 < 24 %} card-enter{% endif %}"{% if loop.index0 < 24 %} style="animation-delay:{{ (loop.index0 * 0.035)|round(3) }}s"{% endif %}
                data-review="{{ game.review_type }}" data-tags="{{ game.tags | join('|') }}"
@@ -379,6 +378,7 @@
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
 <script>
+{% raw %}
 (function(){
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var NOW = Date.now()/1000;
@@ -387,7 +387,6 @@
     var OFFER_LABEL = {all:'All Offers', free:'Free', demo:'Demo', request_access:'Request Access',
         free_limited_play:'Free for limited time', free_limited_keep:'Free to keep (limited)'};
 
-    /* ---------- model ---------- */
     var grid = document.getElementById('grid');
     var nodes = Array.prototype.slice.call(grid.querySelectorAll('.card'));
     var items = nodes.map(function(el){
@@ -408,7 +407,6 @@
     items.forEach(function(it,i){ it.rank = i; });
     var TOTAL = items.length;
 
-    // NEW badges
     items.forEach(function(it){
         if(it.ts > 0 && (NOW - it.ts) <= WIN.week){
             var b = document.createElement('span');
@@ -418,13 +416,11 @@
         }
     });
 
-    // header stats
     document.getElementById('stTotal').textContent = TOTAL;
     document.getElementById('stWeek').textContent = items.filter(function(i){return i.ts>0 && (NOW-i.ts)<=WIN.week;}).length;
     document.getElementById('stDemo').textContent = items.filter(function(i){return i.offer==='demo';}).length;
     document.getElementById('stFree').textContent = items.filter(function(i){return i.offer==='free';}).length;
 
-    /* ---------- state ---------- */
     var S = {win:'all', review:'all', offer:'all', tag:'', sort:'new'};
     var counterEl = document.getElementById('counter');
     var emptyEl = document.getElementById('empty');
@@ -515,7 +511,6 @@
         syncButtons(); render(); toast('Filters cleared');
     }
 
-    /* ---------- sorting ---------- */
     function applySort(mode, announce){
         S.sort = mode;
         var arr = items.slice();
@@ -530,7 +525,6 @@
         if(announce) toast(mode==='shuffle' ? 'Shuffled the archive' : 'Sorted: '+({new:'Newest first',old:'Oldest first',name:'Name A–Z'})[mode]);
     }
 
-    /* ---------- toasts ---------- */
     var toastBox = document.getElementById('toasts');
     function toast(msg){
         var t = document.createElement('div');
@@ -540,7 +534,6 @@
         while(toastBox.children.length>3) toastBox.removeChild(toastBox.firstChild);
     }
 
-    /* ---------- ambient ---------- */
     var ambA=document.getElementById('ambA'), ambB=document.getElementById('ambB'), ambWrap=document.getElementById('ambWrap');
     var ambChip=document.getElementById('ambChip'), ambName=document.getElementById('ambName'), ambThumb=document.getElementById('ambThumb');
     var front=ambA, back=ambB, currentArt='', token=0;
@@ -582,7 +575,6 @@
     });
     if(pool.length){ setAmbient(pool[0].art, pool[0].title); scheduleCycle(); }
 
-    /* ---------- surprise me ---------- */
     var spotTimer=null;
     function surprise(){
         var vis = items.filter(function(i){ return match(i); });
@@ -599,7 +591,6 @@
         spotTimer=setTimeout(function(){ pick.el.classList.remove('spotlight'); },2500);
     }
 
-    /* ---------- wiring ---------- */
     document.querySelectorAll('.win-pill').forEach(function(b){
         b.addEventListener('click', function(){ S.win=b.getAttribute('data-win'); syncButtons(); render(); });
     });
@@ -662,7 +653,6 @@
     }, {passive:true});
     backToTop.addEventListener('click', function(){ window.scrollTo({top:0,behavior:reduce?'auto':'smooth'}); });
 
-    // release entrance animations so sorting never retriggers them
     setTimeout(function(){
         nodes.forEach(function(el){ el.classList.remove('card-enter'); el.style.animationDelay=''; });
     }, 1600);
@@ -670,6 +660,7 @@
     syncButtons();
     render();
 })();
+{% endraw %}
 </script>
 </body>
 </html>
