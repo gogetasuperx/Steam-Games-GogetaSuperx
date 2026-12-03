@@ -13,17 +13,35 @@
         .card:hover { transform: translateY(-6px) scale(1.02); box-shadow: 0 0 25px rgba(59, 130, 246, 0.45), 0 12px 20px -5px rgba(0, 0, 0, 0.6); }
         .card img { transition: transform 0.4s ease; }
         .card:hover img { transform: scale(1.06); }
-        .badge-recommended { background: #22c55e; color: white; }
-        .badge-informational { background: #3b82f6; color: white; }
-        .badge-not-recommended { background: #ef4444; color: white; }
+
+        .badge-recommended { background: #22c55e; color: #0f172a; }
+        .badge-informational { background: #f59e0b; color: #0f172a; }
+        .badge-not-recommended { background: #ef4444; color: #ffffff; }
         .tag-chip { background: #334155; color: #cbd5e1; font-size: 0.65rem; padding: 2px 8px; border-radius: 9999px; }
-        .filter-btn { padding: 6px 14px; border-radius: 9999px; font-weight: 600; font-size: 0.8rem; background: #1e293b; color: #94a3b8; border: 1px solid #334155; transition: all 0.2s; cursor: pointer; }
-        .filter-btn:hover { color: white; border-color: #3b82f6; }
-        .filter-active { background: #3b82f6; color: white; border-color: #3b82f6; }
-        .tag-filter-btn { padding: 4px 12px; border-radius: 9999px; font-weight: 600; font-size: 0.75rem; background: #1e293b; color: #94a3b8; border: 1px solid #334155; transition: all 0.2s; cursor: pointer; }
-        .tag-filter-btn:hover { color: white; border-color: #3b82f6; }
-        .tag-filter-active { background: #3b82f6; color: white; border-color: #3b82f6; }
-        .filter-label { color: #64748b; font-size: 0.8rem; font-weight: 600; align-self: center; margin-right: 4px; }
+
+        /* Review-type filter buttons (color coded) */
+        .filter-btn { padding: 6px 14px; border-radius: 9999px; font-weight: 600; font-size: 0.8rem; background: #1e293b; border: 1px solid #334155; transition: all 0.2s; cursor: pointer; }
+        .filter-all { color: #93c5fd; border-color: #3b82f6; }
+        .filter-all.filter-active { background: #3b82f6; color: #ffffff; border-color: #3b82f6; }
+        .filter-recommended { color: #4ade80; border-color: #22c55e; }
+        .filter-recommended.filter-active { background: #22c55e; color: #0f172a; border-color: #22c55e; }
+        .filter-info { color: #fbbf24; border-color: #f59e0b; }
+        .filter-info.filter-active { background: #f59e0b; color: #0f172a; border-color: #f59e0b; }
+        .filter-not-recommended { color: #f87171; border-color: #ef4444; }
+        .filter-not-recommended.filter-active { background: #ef4444; color: #ffffff; border-color: #ef4444; }
+        .filter-btn:hover { filter: brightness(1.15); }
+
+        /* Tag filter: single scrollable row */
+        .filter-label { color: #64748b; font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
+        .tag-filter-btn { flex-shrink: 0; white-space: nowrap; padding: 4px 12px; border-radius: 9999px; font-weight: 600; font-size: 0.75rem; background: #1e293b; color: #94a3b8; border: 1px solid #334155; transition: all 0.2s; cursor: pointer; }
+        .tag-filter-btn:hover { color: #ffffff; border-color: #3b82f6; }
+        .tag-filter-active { background: #3b82f6; color: #ffffff; border-color: #3b82f6; }
+        .tag-scroll { display: flex; gap: 8px; overflow-x: auto; flex: 1; min-width: 0; padding-bottom: 6px; scrollbar-width: thin; scrollbar-color: #334155 transparent; }
+        .tag-scroll::-webkit-scrollbar { height: 6px; }
+        .tag-scroll::-webkit-scrollbar-track { background: transparent; }
+        .tag-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+        .tag-scroll::-webkit-scrollbar-thumb:hover { background: #475569; }
+
         .header-icon { transition: all 0.2s; }
         .header-icon:hover { transform: scale(1.1); }
         .rss-icon:hover { color: #f97316; }
@@ -59,26 +77,28 @@
     </header>
 
     <main class="container mx-auto px-4 py-8">
-        <!-- Review type filter -->
+        <!-- Review type filter (color coded) -->
         <div class="flex flex-wrap gap-3 mb-4">
-            <button class="filter-btn filter-active" data-filter="all">All</button>
-            <button class="filter-btn" data-filter="Recommended">Recommended</button>
-            <button class="filter-btn" data-filter="Informational">Info</button>
-            <button class="filter-btn" data-filter="Not Recommended">Not Recommended</button>
+            <button class="filter-btn filter-all filter-active" data-filter="all">All</button>
+            <button class="filter-btn filter-recommended" data-filter="Recommended">Recommended</button>
+            <button class="filter-btn filter-info" data-filter="Informational">Info</button>
+            <button class="filter-btn filter-not-recommended" data-filter="Not Recommended">Not Recommended</button>
         </div>
 
-        <!-- Tag filter -->
-        <div class="flex flex-wrap gap-2 mb-6 items-center">
+        <!-- Tag filter: pinned "All Tags" + scrollable strip -->
+        <div class="flex items-center gap-2 mb-6">
             <span class="filter-label">Tags:</span>
             <button class="tag-filter-btn tag-filter-active" data-tag="">All Tags</button>
-            {% for tag in tags %}
-            <button class="tag-filter-btn" data-tag="{{ tag }}">{{ tag }}</button>
-            {% endfor %}
+            <div class="tag-scroll">
+                {% for tag in tags %}
+                <button class="tag-filter-btn" data-tag="{{ tag }}">{{ tag }}</button>
+                {% endfor %}
+            </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
             {% for game in games %}
-            <a href="game_{{ game.appid }}.html" class="card block" data-review="{{ game.review_type }}" data-tags="{{ game.tags | join('|') }}">
+            <a href="game_{{ game.appid }}.html" class="card block" data-review="{{ game.review_type }}" data-tags="{{ game.tags | join('|') }}" data-name="{{ game.name | lower }}">
                 <div class="relative">
                     <img src="{{ game.header_image }}" alt="{{ game.name }}" loading="lazy" class="w-full h-48 object-cover bg-slate-700" onerror="this.onerror=null;this.src='https://cdn.akamai.steamstatic.com/steam/apps/{{ game.appid }}/capsule_616x353.jpg';">
                     {% if game.review_type == 'Recommended' %}
