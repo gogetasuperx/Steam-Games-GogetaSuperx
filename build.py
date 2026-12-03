@@ -35,7 +35,6 @@ def classify_offer(price, purchase_text='', curator_desc=''):
     p = (price or '').lower()
     t = (purchase_text or '').lower()
 
-    # 1) PRIMARY: your own label in the review description (applies to ALL saved games)
     if 'request access' in d: return 'request_access'
     if 'free to keep' in d: return 'free_limited_keep'
     if 'play for free' in d or 'free weekend' in d or 'free until' in d or 'free for limited' in d: return 'free_limited_play'
@@ -43,7 +42,6 @@ def classify_offer(price, purchase_text='', curator_desc=''):
     if 'coming soon' in d: return 'coming_soon'
     if 'free to play' in d or ' - free' in d or d.endswith('free'): return 'free'
 
-    # 2) FALLBACK: Steam purchase text / price (only if your description has no clear label)
     if 'request access' in t or 'request access' in p: return 'request_access'
     if 'free to keep' in t or 'free to keep' in p: return 'free_limited_keep'
     if 'play for free' in t or 'free weekend' in t or 'free until' in t: return 'free_limited_play'
@@ -286,7 +284,7 @@ def build_site(reviews):
         sort_ts = r.get('review_date_ts', 0)
         if sort_ts == 0:
             rank = r.get('review_rank', idx)
-            sort_ts = now - (rank * 8640)
+            sort_ts = now - (rank * 60)
         if appid in saved:
             saved[appid]['review_type'] = r['review_type']
             saved[appid]['curator_desc'] = r['curator_desc']
@@ -350,7 +348,7 @@ def build_site(reviews):
     popular_tags = [t for t, _ in tag_counter.most_common(30)]
     print(f"Popular tags for filter bar: {popular_tags}")
 
-    index_tpl.stream(games=site_games, tags=popular_tags).dump(os.path.join(OUTPUT_DIR, "index.html"))
+    index_tpl.stream(games=site_games, tags=popular_tags, build_ts=int(time.time())).dump(os.path.join(OUTPUT_DIR, "index.html"))
     generate_rss(site_games)
     print(f"Site generation complete. Total games on site: {len(site_games)}")
 
