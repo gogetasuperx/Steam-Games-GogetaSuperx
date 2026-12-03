@@ -18,8 +18,9 @@
         .badge-informational { background: #f59e0b; color: #0f172a; }
         .badge-not-recommended { background: #ef4444; color: #ffffff; }
         .tag-chip { background: #334155; color: #cbd5e1; font-size: 0.65rem; padding: 2px 8px; border-radius: 9999px; }
+        .tag-chip-btn { cursor: pointer; border: none; font-family: inherit; transition: all 0.15s; }
+        .tag-chip-btn:hover { background: #3b82f6; color: #ffffff; }
 
-        /* Review-type filter buttons (color coded) */
         .filter-btn { padding: 6px 14px; border-radius: 9999px; font-weight: 600; font-size: 0.8rem; background: #1e293b; border: 1px solid #334155; transition: all 0.2s; cursor: pointer; }
         .filter-all { color: #93c5fd; border-color: #3b82f6; }
         .filter-all.filter-active { background: #3b82f6; color: #ffffff; border-color: #3b82f6; }
@@ -31,7 +32,10 @@
         .filter-not-recommended.filter-active { background: #ef4444; color: #ffffff; border-color: #ef4444; }
         .filter-btn:hover { filter: brightness(1.15); }
 
-        /* Tag filter: single scrollable row */
+        .offer-btn { padding: 5px 12px; border-radius: 9999px; font-weight: 600; font-size: 0.75rem; background: #1e293b; color: #94a3b8; border: 1px solid #334155; transition: all 0.2s; cursor: pointer; }
+        .offer-btn:hover { color: #ffffff; border-color: #14b8a6; }
+        .offer-active { background: #14b8a6; color: #0f172a; border-color: #14b8a6; }
+
         .filter-label { color: #64748b; font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
         .tag-filter-btn { flex-shrink: 0; white-space: nowrap; padding: 4px 12px; border-radius: 9999px; font-weight: 600; font-size: 0.75rem; background: #1e293b; color: #94a3b8; border: 1px solid #334155; transition: all 0.2s; cursor: pointer; }
         .tag-filter-btn:hover { color: #ffffff; border-color: #3b82f6; }
@@ -42,10 +46,20 @@
         .tag-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
         .tag-scroll::-webkit-scrollbar-thumb:hover { background: #475569; }
 
+        .filter-bar { position: sticky; top: 0; z-index: 30; background: rgba(15, 23, 42, 0.97); backdrop-filter: blur(8px); border-bottom: 1px solid #1e293b; padding: 12px 0; }
+        .search-input { flex: 1; min-width: 180px; background: #1e293b; border: 1px solid #334155; color: #f8fafc; border-radius: 8px; padding: 8px 12px; font-size: 0.9rem; outline: none; }
+        .search-input:focus { border-color: #3b82f6; }
+        .search-input::placeholder { color: #64748b; }
+        .counter { color: #64748b; font-size: 0.8rem; white-space: nowrap; margin-left: auto; }
+
         .header-icon { transition: all 0.2s; }
         .header-icon:hover { transform: scale(1.1); }
         .rss-icon:hover { color: #f97316; }
         .extension-icon:hover { color: #4285f4; }
+
+        .back-to-top { position: fixed; bottom: 24px; right: 24px; width: 46px; height: 46px; border-radius: 9999px; background: #3b82f6; color: #ffffff; font-size: 1.3rem; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(0,0,0,0.4); opacity: 0; pointer-events: none; transition: opacity 0.3s, transform 0.2s; z-index: 40; border: none; cursor: pointer; }
+        .back-to-top.show { opacity: 1; pointer-events: auto; }
+        .back-to-top:hover { transform: translateY(-3px); }
     </style>
 </head>
 <body class="min-h-screen">
@@ -76,31 +90,45 @@
         </div>
     </header>
 
-    <main class="container mx-auto px-4 py-8">
-        <!-- Review type filter (color coded) -->
-        <div class="flex flex-wrap gap-3 mb-4">
-            <button class="filter-btn filter-all filter-active" data-filter="all">All</button>
-            <button class="filter-btn filter-recommended" data-filter="Recommended">Recommended</button>
-            <button class="filter-btn filter-info" data-filter="Informational">Info</button>
-            <button class="filter-btn filter-not-recommended" data-filter="Not Recommended">Not Recommended</button>
-        </div>
-
-        <!-- Tag filter: pinned "All Tags" + scrollable strip -->
-        <div class="flex items-center gap-2 mb-6">
-            <span class="filter-label">Tags:</span>
-            <button class="tag-filter-btn tag-filter-active" data-tag="">All Tags</button>
-            <div class="tag-scroll">
-                {% for tag in tags %}
-                <button class="tag-filter-btn" data-tag="{{ tag }}">{{ tag }}</button>
-                {% endfor %}
+    <!-- Sticky filter bar -->
+    <div class="filter-bar">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-wrap items-center gap-3 mb-3">
+                <input id="search" type="text" class="search-input" placeholder="Search games by name...">
+                <span id="counter" class="counter">Showing …</span>
+            </div>
+            <div class="flex flex-wrap gap-3 mb-3">
+                <button class="filter-btn filter-all filter-active" data-filter="all">All</button>
+                <button class="filter-btn filter-recommended" data-filter="Recommended">Recommended</button>
+                <button class="filter-btn filter-info" data-filter="Informational">Info</button>
+                <button class="filter-btn filter-not-recommended" data-filter="Not Recommended">Not Recommended</button>
+            </div>
+            <div class="flex flex-wrap gap-2 mb-3">
+                <button class="offer-btn offer-active" data-offer="all">All Offers</button>
+                <button class="offer-btn" data-offer="free">Free</button>
+                <button class="offer-btn" data-offer="demo">Demo</button>
+                <button class="offer-btn" data-offer="request_access">Request Access</button>
+                <button class="offer-btn" data-offer="free_limited_play">Free for limited time</button>
+                <button class="offer-btn" data-offer="free_limited_keep">Free to keep (limited)</button>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="filter-label">Tags:</span>
+                <button class="tag-filter-btn tag-filter-active" data-tag="">All Tags</button>
+                <div class="tag-scroll" id="tagScroll">
+                    {% for tag in tags %}
+                    <button class="tag-filter-btn" data-tag="{{ tag }}">{{ tag }}</button>
+                    {% endfor %}
+                </div>
             </div>
         </div>
+    </div>
 
+    <main class="container mx-auto px-4 py-8">
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
             {% for game in games %}
-            <a href="game_{{ game.appid }}.html" class="card block" data-review="{{ game.review_type }}" data-tags="{{ game.tags | join('|') }}" data-name="{{ game.name | lower }}">
+            <a href="game_{{ game.appid }}.html" class="card block" data-review="{{ game.review_type }}" data-tags="{{ game.tags | join('|') }}" data-name="{{ game.name | lower | e }}" data-offer="{{ game.offer_type }}">
                 <div class="relative">
-                    <img src="{{ game.header_image }}" alt="{{ game.name }}" loading="lazy" class="w-full h-48 object-cover bg-slate-700" onerror="this.onerror=null;this.src='https://cdn.akamai.steamstatic.com/steam/apps/{{ game.appid }}/capsule_616x353.jpg';">
+                    <img src="{{ game.header_image }}" alt="{{ game.name | e }}" loading="lazy" class="w-full h-48 object-cover bg-slate-700" onerror="this.onerror=null;this.src='https://cdn.akamai.steamstatic.com/steam/apps/{{ game.appid }}/capsule_616x353.jpg';">
                     {% if game.review_type == 'Recommended' %}
                         <span class="badge-recommended absolute top-2 right-2 text-xs px-2 py-1 rounded-full font-bold shadow">Recommended</span>
                     {% elif game.review_type == 'Informational' %}
@@ -115,7 +143,7 @@
                     {% if game.tags %}
                     <div class="flex flex-wrap gap-1 mt-3">
                         {% for tag in game.tags[:4] %}
-                        <span class="tag-chip">{{ tag }}</span>
+                        <button type="button" class="tag-chip tag-chip-btn" data-tagchip="{{ tag }}">{{ tag }}</button>
                         {% endfor %}
                     </div>
                     {% endif %}
@@ -129,18 +157,45 @@
         </div>
     </main>
 
+    <button id="backToTop" class="back-to-top" title="Back to top" aria-label="Back to top">↑</button>
+
     <script>
         var activeReview = 'all';
         var activeTag = '';
+        var activeOffer = 'all';
+        var activeSearch = '';
+        var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+        var total = cards.length;
 
         function applyFilters() {
-            document.querySelectorAll('.card').forEach(function(card) {
-                var matchesReview = (activeReview === 'all' || card.getAttribute('data-review') === activeReview);
+            var visible = 0;
+            cards.forEach(function(card) {
+                var okReview = (activeReview === 'all' || card.getAttribute('data-review') === activeReview);
                 var tags = (card.getAttribute('data-tags') || '').split('|');
-                var matchesTag = (activeTag === '' || tags.indexOf(activeTag) !== -1);
-                card.style.display = (matchesReview && matchesTag) ? '' : 'none';
+                var okTag = (activeTag === '' || tags.indexOf(activeTag) !== -1);
+                var okOffer = (activeOffer === 'all' || card.getAttribute('data-offer') === activeOffer);
+                var name = (card.getAttribute('data-name') || '');
+                var okSearch = (activeSearch === '' || name.indexOf(activeSearch) !== -1);
+                var show = okReview && okTag && okOffer && okSearch;
+                card.style.display = show ? '' : 'none';
+                if (show) visible++;
             });
+            document.getElementById('counter').textContent = 'Showing ' + visible + ' of ' + total;
         }
+
+        function setTagFilter(tag) {
+            activeTag = tag;
+            document.querySelectorAll('.tag-filter-btn').forEach(function(b) {
+                if (b.getAttribute('data-tag') === tag) b.classList.add('tag-filter-active');
+                else b.classList.remove('tag-filter-active');
+            });
+            applyFilters();
+        }
+
+        document.getElementById('search').addEventListener('input', function() {
+            activeSearch = this.value.trim().toLowerCase();
+            applyFilters();
+        });
 
         document.querySelectorAll('.filter-btn').forEach(function(btn) {
             btn.addEventListener('click', function() {
@@ -151,14 +206,50 @@
             });
         });
 
-        document.querySelectorAll('.tag-filter-btn').forEach(function(btn) {
+        document.querySelectorAll('.offer-btn').forEach(function(btn) {
             btn.addEventListener('click', function() {
-                document.querySelectorAll('.tag-filter-btn').forEach(function(b) { b.classList.remove('tag-filter-active'); });
-                btn.classList.add('tag-filter-active');
-                activeTag = btn.getAttribute('data-tag');
+                document.querySelectorAll('.offer-btn').forEach(function(b) { b.classList.remove('offer-active'); });
+                btn.classList.add('offer-active');
+                activeOffer = btn.getAttribute('data-offer');
                 applyFilters();
             });
         });
+
+        document.querySelectorAll('.tag-filter-btn').forEach(function(btn) {
+            btn.addEventListener('click', function() { setTagFilter(btn.getAttribute('data-tag')); });
+        });
+
+        // Clickable tag chips on cards (safe: prevents the card link from navigating)
+        document.querySelectorAll('.tag-chip-btn').forEach(function(chip) {
+            chip.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                setTagFilter(chip.getAttribute('data-tagchip'));
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        });
+
+        // Mouse-wheel horizontal scrolling for the tag strip
+        var tagScroll = document.getElementById('tagScroll');
+        tagScroll.addEventListener('wheel', function(e) {
+            if (tagScroll.scrollWidth <= tagScroll.clientWidth) return;
+            var delta = e.deltaY;
+            var atLeft = tagScroll.scrollLeft <= 0;
+            var atRight = tagScroll.scrollLeft + tagScroll.clientWidth >= tagScroll.scrollWidth - 1;
+            if ((delta < 0 && atLeft) || (delta > 0 && atRight)) return;
+            e.preventDefault();
+            tagScroll.scrollLeft += delta;
+        }, { passive: false });
+
+        // Back to top
+        var backToTop = document.getElementById('backToTop');
+        window.addEventListener('scroll', function() {
+            if (window.scrollY > 600) backToTop.classList.add('show');
+            else backToTop.classList.remove('show');
+        });
+        backToTop.addEventListener('click', function() { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+
+        applyFilters();
     </script>
 </body>
 </html>
