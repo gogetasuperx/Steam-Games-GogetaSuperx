@@ -1,4 +1,5 @@
 import os
+import re
 import json
 import time
 import requests
@@ -28,6 +29,21 @@ def set_session_cookies(session):
     session.cookies.set('birthtime', '283993200', domain='store.steampowered.com', path='/')
     session.cookies.set('lastagecheckage', '1-0-1979', domain='store.steampowered.com', path='/')
     return session
+
+def classify_offer(price, purchase_text=''):
+    p = (price or '').lower()
+    t = (purchase_text or '').lower()
+    if 'request access' in t or 'request access' in p: return 'request_access'
+    if 'free to keep' in t or 'free to keep' in p: return 'free_limited_keep'
+    if 'play for free' in t or 'free weekend' in t or 'play for free' in p or 'free weekend' in p: return 'free_limited_play'
+    if 'demo' in p: return 'demo'
+    if 'coming soon' in p or 'not yet available' in p: return 'coming_soon'
+    if p in ('free', 'free to play', 'play game') or p.startswith('free'): return 'free'
+    if any(sym in p for sym in ['$','€','£','¥','₽','₩','₹']) or re.search(r'\d', p): return 'paid'
+    if 'download demo' in t: return 'demo'
+    if 'free to play' in t or 'play game' in t: return 'free'
+    if 'coming soon' in t: return 'coming_soon'
+    return 'other'
 
 def get_yt_id(url):
     if not url: return None
@@ -176,23 +192,28 @@ def fetch_steam_data(appid):
         developers = ', '.join([a.get_text(strip=True) for a in dev_div.find_all('a')]) if dev_div else "Unknown"
         date_div = soup.find('div', class_='date')
         release_date = date_div.get_text(strip=True) if date_div else "Unknown"
+
+        purchase = soup.find('div', class_='game_area_purchase')
+        purchase_text = purchase.get_text(' ', strip=True).lower() if purchase else ''
         price = ""
         price_el = soup.find('div', class_='game_purchase_price')
         if not price_el: price_el = soup.find('div', class_='discount_final_price')
         if price_el:
             price = price_el.get_text(strip=True)
         else:
-            purchase = soup.find('div', class_='game_area_purchase')
-            if purchase:
-                text = purchase.get_text(" ", strip=True).lower()
-                if 'coming soon' in text or 'not yet available' in text: price = "Coming Soon"
-                elif 'free to play' in text or 'play game' in text: price = "Free"
-                elif 'download demo' in text: price = "Demo Available"
-                else: price = "See Steam"
+            if 'request access' in purchase_text: price = 'Request Access'
+            elif 'free to keep' in purchase_text: price = 'Free to keep (limited time)'
+            elif 'play for free' in purchase_text or 'free weekend' in purchase_text: price = 'Free for limited time'
+            elif 'coming soon' in purchase_text or 'not yet available' in purchase_text: price = 'Coming Soon'
+            elif 'free to play' in purchase_text or 'play game' in purchase_text: price = 'Free'
+            elif 'download demo' in purchase_text: price = 'Demo Available'
+            else: price = 'See Steam'
+        offer_type = classify_offer(price, purchase_text)
+
         return {'name': name, 'description': desc_html, 'short_desc': short_desc,
                 'header_image': header_img, 'screenshots': screenshots, 'tags': tags,
                 'developers': developers, 'publishers': developers,
-                'release_date': release_date, 'price': price}
+                'release_date': release_date, 'price': price, 'offer_type': offer_type}
     except Exception as e:
         print(f"Error scraping {appid}: {e}")
         return None
@@ -282,7 +303,7 @@ def build_site(reviews):
                     'description': '<p>Could not load details from Steam.</p>',
                     'short_desc': '', 'header_image': f"https://cdn.akamai.steamstatic.com/steam/apps/{appid}/header.jpg",
                     'screenshots': [], 'tags': [], 'developers': 'Unknown',
-                    'publishers': 'Unknown', 'release_date': 'Unknown', 'price': 'See Steam'}
+                    'publishers': 'Unknown', 'release_date': 'Unknown', 'price': 'See Steam', 'offer_type': 'other'}
             steam['appid'] = appid
             steam['review_type'] = r['review_type']
             steam['curator_desc'] = r['curator_desc']
@@ -299,7 +320,8 @@ def build_site(reviews):
     for appid, d in saved.items():
         game_info = {'appid': appid, 'name': d.get('name'), 'header_image': d.get('header_image'),
             'screenshots': d.get('screenshots', []), 'tags': d.get('tags', []),
-            'price': d.get('price', ''), 'description': d.get('description'),
+            'price': d.get('price', ''), 'offer_type': d.get('offer_type') or classify_offer(d.get('price', '')),
+            'description': d.get('description'),
             'developers': d.get('developers'), 'publishers': d.get('publishers'),
             'release_date': d.get('release_date'), 'review_type': d.get('review_type'),
             'curator_desc': d.get('curator_desc'), 'yt_id': get_yt_id(d.get('yt_link')),
@@ -309,7 +331,6 @@ def build_site(reviews):
         game_tpl.stream(game=game_info).dump(os.path.join(OUTPUT_DIR, f"game_{appid}.html"))
     site_games.sort(key=lambda g: (-(g.get('first_seen') or 0), g.get('review_rank', 999999)))
 
-    # Build the list of most popular tags for the filter bar
     tag_counter = Counter()
     for g in site_games:
         for t in (g.get('tags') or []):
