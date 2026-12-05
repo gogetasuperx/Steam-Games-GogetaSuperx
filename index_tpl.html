@@ -64,13 +64,19 @@
         background:rgba(22,31,56,.72);border:1px solid var(--line-2);white-space:nowrap}
     .stat b{font-variant-numeric:tabular-nums;font-size:.78rem}
     .s-total{color:#a5f3fc;border-color:rgba(34,211,238,.38)}
-    .s-week{color:#f0abfc;border-color:rgba(217,70,239,.38)}
     .s-demo{color:#fcd34d;border-color:rgba(245,158,11,.38)}
     .s-free{color:#86efac;border-color:rgba(34,197,94,.38)}
     .s-access{color:#c4b5fd;border-color:rgba(167,139,250,.42)}
     button.stat{cursor:pointer;font-family:inherit;transition:.18s}
-    button.stat:hover{transform:translateY(-1px);border-color:var(--cyan);color:#a5f3fc}
+    button.stat:hover{transform:translateY(-1px)}
+    .s-window{color:#bfdbfe;border-color:rgba(59,130,246,.5);
+        background:linear-gradient(100deg,rgba(34,211,238,.13),rgba(59,130,246,.16))}
+    .s-window:hover{border-color:var(--cyan);color:#e0f2fe;box-shadow:0 0 16px rgba(34,211,238,.3)}
+    .s-window.on{background:linear-gradient(100deg,var(--cyan),var(--blue));color:#04121c;border-color:transparent;
+        box-shadow:0 0 18px rgba(34,211,238,.5)}
+    .s-window svg{opacity:.85}
     .s-sync{color:var(--muted);border-color:var(--line-2);font-weight:800}
+    .s-sync:hover{border-color:var(--cyan);color:#a5f3fc}
     .s-sync.busy{opacity:.6;pointer-events:none}
     .pulse{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 0 0 currentColor;animation:pulse 2.4s infinite}
     @keyframes pulse{70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
@@ -349,7 +355,10 @@
             </div>
             <div class="stat-strip mt-4">
                 <span class="stat s-total"><span class="pulse"></span><b id="stTotal">0</b> games archived</span>
-                <span class="stat s-week"><b id="stWeek">0</b> this week</span>
+                <button class="stat s-window" id="windowStat" title="Reviews dated within the last 7 days, across the whole archive. This is the same window as the Last 7 days filter — click to apply it.">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 24 24"><path d="M7 2v2H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V6a2 2 0 00-2-2h-2V2h-2v2H9V2H7zm12 8v10H5V10h14z"/></svg>
+                    <b id="stWeek">0</b> last 7 days
+                </button>
                 <span class="stat s-demo"><b id="stDemo">0</b> demos</span>
                 <span class="stat s-free"><b id="stFree">0</b> free</span>
                 <span class="stat s-access"><b id="stAccess">0</b> request access</span>
@@ -385,10 +394,10 @@
             <div class="bar-panel" id="barPanel">
                 <div class="row">
                     <span class="filter-label">Fresh</span>
-                    <button class="pill win-pill on" data-win="all">All time <span class="cnt"></span></button>
-                    <button class="pill win-pill" data-win="today">Today <span class="cnt"></span></button>
-                    <button class="pill win-pill" data-win="week">7 days <span class="cnt"></span></button>
-                    <button class="pill win-pill" data-win="month">30 days <span class="cnt"></span></button>
+                    <button class="pill win-pill on" data-win="all" title="Every dated review in the archive">All time <span class="cnt"></span></button>
+                    <button class="pill win-pill" data-win="d2" title="Today and yesterday — wide enough to survive a late post and the build delay">Last 2 days <span class="cnt"></span></button>
+                    <button class="pill win-pill" data-win="d7" title="The last 7 calendar days — same window as the header counter">Last 7 days <span class="cnt"></span></button>
+                    <button class="pill win-pill" data-win="d30" title="The last 30 calendar days">Last 30 days <span class="cnt"></span></button>
                 </div>
                 <div class="row">
                     <span class="filter-label">Verdict</span>
@@ -511,52 +520,52 @@
     <p class="fp-title">📋 What changed</p>
     <p class="fp-sub">Notes on this version, in plain language.</p>
     <div class="log-item">
-        <span class="log-tag lt-fix">Fixed</span>
+        <span class="log-tag lt-chg">Changed</span>
         <div class="log-body">
-            <strong>Old games no longer jump to the top</strong>
-            <span>Reviews whose note has no readable date were being stamped with the build time, which pushed them above genuinely new ones. They are now parked at the bottom and marked "NO DATE IN NOTE". Existing bad timestamps are repaired automatically on the next build.</span>
-        </div>
-    </div>
-    <div class="log-item">
-        <span class="log-tag lt-fix">Fixed</span>
-        <div class="log-body">
-            <strong>Fresh filter now counts correctly</strong>
-            <span>Steam only exposes the review date, not the clock time, so a rolling "Last 24h" was never accurate. It is replaced with calendar buckets: Today, 7 days, 30 days.</span>
-        </div>
-    </div>
-    <div class="log-item">
-        <span class="log-tag lt-rm">Removed</span>
-        <div class="log-body">
-            <strong>Unseen filter and card dimming</strong>
-            <span>Gone, along with the "Last 24h" window.</span>
-        </div>
-    </div>
-    <div class="log-item">
-        <span class="log-tag lt-fix">Fixed</span>
-        <div class="log-body">
-            <strong>Panels open above the filter bar</strong>
-            <span>The alerts popover was trapped behind the sticky bar. Panels now live at the top layer and follow their button.</span>
+            <strong>"Today" is now "Last 2 days"</strong>
+            <span>Steam only gives a review date, never a clock time, and the archive rebuilds a few hours after you post. A post made late in the evening often landed here after midnight, so "Today" read zero. The shortest window now covers today and yesterday, which survives both the late post and the build delay.</span>
         </div>
     </div>
     <div class="log-item">
         <span class="log-tag lt-chg">Changed</span>
         <div class="log-body">
-            <strong>The mystery bell is now labelled "Alerts"</strong>
-            <span>It opens a panel that can notify you when new games land, copy the RSS link, or check for updates on demand. Every header button now carries a text label.</span>
+            <strong>One name per time window</strong>
+            <span>The header counter said "this week" while the filter said "7 days" for the same number. Both now read "last 7 days", share one calculation, and the header chip is tinted like the filter to show they belong together.</span>
         </div>
     </div>
     <div class="log-item">
         <span class="log-tag lt-new">New</span>
         <div class="log-body">
-            <strong>Live update check</strong>
-            <span>The "synced" chip is clickable. It compares this page against the live feed and, if newer games exist, shows a reload banner. It also runs once automatically on load.</span>
+            <strong>The header counter is a shortcut</strong>
+            <span>Click "last 7 days" at the top to apply that same filter instantly. Click it again to return to all time. It lights up while the window is active.</span>
+        </div>
+    </div>
+    <div class="log-item">
+        <span class="log-tag lt-fix">Fixed</span>
+        <div class="log-body">
+            <strong>Timezone drift no longer empties a window</strong>
+            <span>Dates are stamped at midnight in the build's timezone while your browser uses its own. A six-hour grace margin is now applied to every window so a review sitting on a day boundary is never dropped.</span>
+        </div>
+    </div>
+    <div class="log-item">
+        <span class="log-tag lt-fix">Fixed</span>
+        <div class="log-body">
+            <strong>Old games no longer jump to the top</strong>
+            <span>Reviews whose note carries no readable date are parked at the bottom and marked "NO DATE IN NOTE" instead of being stamped with the build time.</span>
+        </div>
+    </div>
+    <div class="log-item">
+        <span class="log-tag lt-rm">Removed</span>
+        <div class="log-body">
+            <strong>Unseen filter, card dimming, rolling 24h</strong>
+            <span>All three are gone.</span>
         </div>
     </div>
     <div class="log-item">
         <span class="log-tag lt-new">New</span>
         <div class="log-body">
-            <strong>Collapsible filter bar</strong>
-            <span>Filters fold into a single slim rail, auto-hide as you scroll down and return when you scroll up. The pin button locks them open. Press F to toggle.</span>
+            <strong>Live update check and collapsible filters</strong>
+            <span>The "synced" chip compares this page with the live feed and offers a reload when newer games exist. Filters fold into a slim rail, auto-hide on scroll, and the pin locks them open. Press F to toggle.</span>
         </div>
     </div>
 </div>
@@ -575,10 +584,12 @@
 {% raw %}
 (function(){
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var DAY = 86400;
     var mid = new Date(); mid.setHours(0,0,0,0);
     var MID = mid.getTime()/1000;
-    var WIN = {all:0, today:MID, week:MID-6*86400, month:MID-29*86400};
-    var WIN_LABEL = {all:'All time', today:'Today', week:'7 days', month:'30 days'};
+    var GRACE = 6*3600;
+    var WIN = { all:0, d2:MID-DAY-GRACE, d7:MID-6*DAY-GRACE, d30:MID-29*DAY-GRACE };
+    var WIN_LABEL = { all:'All time', d2:'Last 2 days', d7:'Last 7 days', d30:'Last 30 days' };
     var OFFER_LABEL = {all:'All Offers', free:'Free', demo:'Demo', request_access:'Request Access',
         free_limited_play:'Free for limited time', free_limited_keep:'Free to keep (limited)'};
 
@@ -608,15 +619,18 @@
     var TOTAL=items.length;
     var pageIds=new Set(items.map(function(i){return i.appid;}));
 
+    function inWindow(it,w){ return w==='all' || (it.dated && it.ts>=WIN[w]); }
+    function windowTotal(w){ return items.filter(function(i){ return inWindow(i,w); }).length; }
+
     items.forEach(function(it){
-        if(it.dated && it.ts>=WIN.week){
+        if(inWindow(it,'d7')){
             var b=document.createElement('span'); b.className='badge-new'; b.textContent='NEW';
             var host=it.el.querySelector('.relative'); if(host) host.appendChild(b);
         }
     });
 
     document.getElementById('stTotal').textContent=TOTAL;
-    document.getElementById('stWeek').textContent=items.filter(function(i){return i.dated && i.ts>=WIN.week;}).length;
+    document.getElementById('stWeek').textContent=windowTotal('d7');
     document.getElementById('stDemo').textContent=items.filter(function(i){return i.offer==='demo';}).length;
     document.getElementById('stFree').textContent=items.filter(function(i){return i.offer==='free';}).length;
     document.getElementById('stAccess').textContent=items.filter(function(i){return i.offer==='request_access';}).length;
@@ -649,10 +663,10 @@
     var counterEl=document.getElementById('counter'), emptyEl=document.getElementById('empty');
     var activeRow=document.getElementById('activeRow'), chipBox=document.getElementById('chipBox');
     var railChips=document.getElementById('railChips'), railBadge=document.getElementById('railBadge');
+    var windowStat=document.getElementById('windowStat');
 
-    function inWin(it,w){ return w==='all' || (it.dated && it.ts>=WIN[w]); }
     function match(it,skip){
-        if(skip!=='win' && !inWin(it,S.win)) return false;
+        if(skip!=='win' && !inWindow(it,S.win)) return false;
         if(skip!=='review' && S.review!=='all' && it.review!==S.review) return false;
         if(skip!=='offer' && S.offer!=='all' && it.offer!==S.offer) return false;
         if(skip!=='tag' && S.tag!=='' && it.tags.indexOf(S.tag)===-1) return false;
@@ -684,6 +698,7 @@
         emptyEl.classList.toggle('show', visible===0);
         grid.style.display=visible===0?'none':'';
         updateCounts();
+        windowStat.classList.toggle('on', S.win==='d7');
         var dims=activeDims();
         railBadge.textContent=dims.length;
         railBadge.classList.toggle('zero', dims.length===0);
@@ -701,7 +716,7 @@
         for(var i=0;i<items.length;i++){
             var it=items[i];
             if(!match(it,kind)) continue;
-            if(kind==='win'){ if(inWin(it,value)) n++; }
+            if(kind==='win'){ if(inWindow(it,value)) n++; }
             else if(kind==='review'){ if(value==='all'||it.review===value) n++; }
             else if(kind==='offer'){ if(value==='all'||it.offer===value) n++; }
         }
@@ -764,6 +779,14 @@
         paintBar(); toast(pinned?'Filters locked open':'Filters auto-hide on scroll');
     });
     paintBar();
+
+    windowStat.addEventListener('click', function(){
+        S.win = (S.win==='d7') ? 'all' : 'd7';
+        syncButtons(); render();
+        if(collapsed){ collapsed=false; autoBar=false; paintBar(); }
+        window.scrollTo({top:0,behavior:reduce?'auto':'smooth'});
+        toast(S.win==='d7' ? 'Showing the last 7 days' : 'Showing all time');
+    });
 
     /* ---------- ambient ---------- */
     var ambA=document.getElementById('ambA'), ambB=document.getElementById('ambB'), ambWrap=document.getElementById('ambWrap');
@@ -874,7 +897,7 @@
         openPanel=null; openAnchor=null;
     }
     function togglePanel(panel, anchor){
-        var wasOpen = panel.classList.contains('show');
+        var wasOpen=panel.classList.contains('show');
         closePanels();
         if(wasOpen) return;
         panel.classList.add('show');
@@ -921,9 +944,7 @@
     syncBtn.addEventListener('click', function(){ checkUpdates(true); });
     document.getElementById('checkNow').addEventListener('click', function(){ checkUpdates(true); });
     document.getElementById('ubClose').addEventListener('click', function(){ banner.classList.remove('show'); });
-    document.getElementById('ubReload').addEventListener('click', function(){
-        location.href=location.pathname+'?t='+Date.now();
-    });
+    document.getElementById('ubReload').addEventListener('click', function(){ location.href=location.pathname+'?t='+Date.now(); });
 
     /* ---------- browser alerts ---------- */
     var sw=document.getElementById('alertSwitch'), alertState=document.getElementById('alertState'), alertSub=document.getElementById('alertSub');
