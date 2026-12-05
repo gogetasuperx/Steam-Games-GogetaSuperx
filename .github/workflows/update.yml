@@ -2,10 +2,20 @@ name: Auto Update Site
 
 on:
   schedule:
-    - cron: '0 */2 * * *' # Runs every 2 hours
+    - cron: '*/30 * * * *'
   workflow_dispatch:
+    inputs:
+      note:
+        description: 'Why are you running this? (optional)'
+        required: false
+        default: ''
   push:
     branches: ["main"]
+    paths:
+      - 'build.py'
+      - 'index_tpl.html'
+      - 'game_tpl.html'
+      - '.github/workflows/update.yml'
 
 permissions:
   contents: write
@@ -19,8 +29,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     env:
-      TZ: Europe/Paris   # GMT+1 timezone. Change to your region if needed.
+      TZ: Europe/Paris
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -36,7 +47,10 @@ jobs:
           pip install requests beautifulsoup4 jinja2
 
       - name: Run build script
-        run: python build.py
+        shell: bash
+        run: |
+          set -o pipefail
+          python build.py 2>&1 | tee build.log
 
       - name: Save updated game data back to the repo
         uses: stefanzweifel/git-auto-commit-action@v5
@@ -54,11 +68,35 @@ jobs:
         with:
           path: './public'
 
+      - name: Build summary
+        if: always()
+        shell: bash
+        run: |
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import re, os, glob
+          log = ''
+          if os.path.exists('build.log'):
+              log = open('build.log', encoding='utf-8', errors='replace').read()
+          def find(pat):
+              m = re.findall(pat, log)
+              return m[-1] if m else 'n/a'
+          print('## Archive build\n')
+          print('| Metric | Value |')
+          print('|---|---|')
+          print('| Trigger | `%s` |' % os.environ.get('GITHUB_EVENT_NAME', 'unknown'))
+          print('| Steam total_count | %s |' % find(r'total_count=(\d+)'))
+          print('| Reviews collected | %s |' % find(r'Collected (\d+) unique'))
+          print('| New games added | %s |' % find(r'Added (\d+) new games'))
+          print('| Timestamps repaired | %s |' % find(r'Timestamps repaired: (\d+)'))
+          print('| Pages generated | %d |' % len(glob.glob('public/game_*.html')))
+          PY
+
   deploy:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     needs: build
     steps:
       - name: Deploy to GitHub Pages
