@@ -8,6 +8,15 @@
 {% if game.short_desc %}<meta name="description" content="{{ game.short_desc | e }}">{% endif %}
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+{% set offer_labels = {
+    'free':'Free', 'demo':'Demo', 'request_access':'Request Access',
+    'free_limited_play':'Free for limited time', 'free_limited_keep':'Free to keep (limited)',
+    'paid':'Paid', 'coming_soon':'Coming Soon', 'other':'See Steam'
+} %}
+{% set offer_key = game.offer_type or 'other' %}
+{% set offer_label = offer_labels.get(offer_key, 'See Steam') %}
+{% set release_txt = game.release_date if (game.release_date and game.release_date != 'Unknown') else 'Not announced' %}
+{% set price_txt = game.price if game.price else 'See Steam' %}
 <style>
 {% raw %}
     :root{
@@ -16,6 +25,7 @@
         --blue:#3b82f6; --blue-lt:#60a5fa; --cyan:#22d3ee; --violet:#a78bfa;
         --magenta:#d946ef; --green:#22c55e; --amber:#f59e0b; --red:#ef4444; --teal:#14b8a6;
         --txt:#f1f5f9; --muted:#94a3b8; --dim:#6b7a94;
+        --shell:1800px;
     }
     *{box-sizing:border-box}
     html{scrollbar-color:var(--blue) var(--void);scrollbar-width:thin}
@@ -51,9 +61,10 @@
     .page{position:relative;z-index:1}
 
     /* top bar */
-    .topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:10px;
-        padding:12px 20px;background:rgba(6,9,20,.88);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);
+    .topbar{position:sticky;top:0;z-index:40;padding:11px clamp(14px,2vw,32px);
+        background:rgba(6,9,20,.88);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);
         box-shadow:0 8px 26px -16px rgba(0,0,0,.9);animation:fadeDown .5s cubic-bezier(.2,.7,.3,1) both}
+    .tb-inner{max-width:var(--shell);margin:0 auto;display:flex;align-items:center;gap:10px}
     @keyframes fadeDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
     .tb-back{flex:none;display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:9px;cursor:pointer;
         font-family:inherit;font-size:.75rem;font-weight:900;color:#dbeafe;text-decoration:none;
@@ -66,75 +77,97 @@
         background:rgba(22,31,56,.9);border:1px solid var(--line-2);transition:.18s}
     .tb-copy:hover{color:#fff;border-color:var(--blue)}
 
-    .wrap{max-width:1180px;margin:0 auto;padding:26px 20px 60px}
+    .wrap{max-width:var(--shell);margin:0 auto;padding:26px clamp(14px,2vw,32px) 64px}
 
     /* hero */
     .hero{animation:cardIn .55s .05s cubic-bezier(.2,.7,.3,1) both}
     @keyframes cardIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-    .verdict{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:99px;font-size:.78rem;font-weight:900;
-        letter-spacing:.02em;margin-bottom:12px}
+    .hero-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+    .verdict{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:99px;font-size:.78rem;font-weight:900;letter-spacing:.02em}
     .v-rec{background:rgba(34,197,94,.16);color:#86efac;border:1px solid rgba(34,197,94,.5);box-shadow:0 0 20px rgba(34,197,94,.25)}
     .v-info{background:rgba(245,158,11,.16);color:#fcd34d;border:1px solid rgba(245,158,11,.5);box-shadow:0 0 20px rgba(245,158,11,.22)}
     .v-not{background:rgba(239,68,68,.16);color:#fca5a5;border:1px solid rgba(239,68,68,.5);box-shadow:0 0 20px rgba(239,68,68,.25)}
-    .g-title{margin:0 0 14px;font-size:clamp(1.7rem,4.2vw,2.8rem);font-weight:900;letter-spacing:-.03em;line-height:1.05;
+    .g-title{margin:0 0 16px;font-size:clamp(1.8rem,3.6vw,3.1rem);font-weight:900;letter-spacing:-.03em;line-height:1.04;
         background:linear-gradient(100deg,#f1f5f9,#93c5fd,#c4b5fd,#f1f5f9);background-size:240% 100%;
         -webkit-background-clip:text;background-clip:text;color:transparent;animation:hue 16s linear infinite}
     @keyframes hue{to{background-position:240% 0}}
-    .hero-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-    .hchip{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:99px;font-size:.72rem;font-weight:800;
+
+    .hero-chips{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:14px}
+    .hchip{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:99px;font-size:.75rem;font-weight:800;
         background:rgba(22,31,56,.8);border:1px solid var(--line-2);white-space:nowrap}
-    .hchip i{font-style:normal;color:var(--dim);font-weight:800;font-size:.62rem;text-transform:uppercase;letter-spacing:.08em}
+    .hchip i{font-style:normal;color:var(--dim);font-weight:900;font-size:.6rem;text-transform:uppercase;letter-spacing:.1em}
     .hchip b{color:#e2e8f0;font-weight:800}
     .hc-price b{color:#86efac}
+
+    /* offer state — one hue per Steam offer type */
+    .offer{display:inline-flex;align-items:center;gap:8px;padding:6px 15px;border-radius:99px;
+        font-size:.78rem;font-weight:900;letter-spacing:.01em;white-space:nowrap}
+    .offer i{font-style:normal;font-size:.6rem;font-weight:900;text-transform:uppercase;letter-spacing:.1em;opacity:.72}
+    .offer .odot{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none;
+        box-shadow:0 0 0 0 currentColor;animation:opulse 2.6s infinite}
+    @keyframes opulse{70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
+    .of-free{background:rgba(34,197,94,.16);color:#86efac;border:1px solid rgba(34,197,94,.5);box-shadow:0 0 18px rgba(34,197,94,.22)}
+    .of-demo{background:rgba(245,158,11,.16);color:#fcd34d;border:1px solid rgba(245,158,11,.5);box-shadow:0 0 18px rgba(245,158,11,.22)}
+    .of-request_access{background:rgba(167,139,250,.16);color:#c4b5fd;border:1px solid rgba(167,139,250,.5);box-shadow:0 0 18px rgba(167,139,250,.22)}
+    .of-free_limited_play{background:rgba(34,211,238,.16);color:#a5f3fc;border:1px solid rgba(34,211,238,.5);box-shadow:0 0 18px rgba(34,211,238,.22)}
+    .of-free_limited_keep{background:rgba(20,184,166,.16);color:#5eead4;border:1px solid rgba(20,184,166,.5);box-shadow:0 0 18px rgba(20,184,166,.22)}
+    .of-paid{background:rgba(59,130,246,.16);color:#93c5fd;border:1px solid rgba(59,130,246,.5);box-shadow:0 0 18px rgba(59,130,246,.22)}
+    .of-coming_soon{background:rgba(217,70,239,.16);color:#f0abfc;border:1px solid rgba(217,70,239,.5);box-shadow:0 0 18px rgba(217,70,239,.22)}
+    .of-other{background:rgba(148,163,184,.14);color:#cbd5e1;border:1px solid var(--line-2)}
+
     .g-tags{display:flex;flex-wrap:wrap;gap:6px}
-    .g-tag{font-size:.66rem;font-weight:800;padding:3px 10px;border-radius:99px;color:#cbd5e1;
+    .g-tag{font-size:.68rem;font-weight:800;padding:4px 11px;border-radius:99px;color:#cbd5e1;
         background:rgba(51,65,85,.85);border:1px solid var(--line)}
 
     /* layout */
-    .content-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:26px;margin-top:28px;align-items:start}
-    @media(min-width:1024px){ .content-grid{grid-template-columns:minmax(0,1fr) 320px} }
+    .content-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;margin-top:26px;align-items:start}
+    @media(min-width:1024px){ .content-grid{grid-template-columns:minmax(0,1fr) 340px} }
+    @media(min-width:1500px){ .content-grid{grid-template-columns:minmax(0,1fr) 384px;gap:30px} }
 
     .panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(10px);
         box-shadow:0 14px 34px -18px rgba(0,0,0,.85);animation:cardIn .55s cubic-bezier(.2,.7,.3,1) both}
     .panel+.panel{margin-top:22px}
-    .panel-head{display:flex;align-items:center;gap:9px;padding:14px 18px;border-bottom:1px solid var(--line)}
+    .panel-head{display:flex;align-items:center;gap:9px;padding:14px 20px;border-bottom:1px solid var(--line)}
     .panel-head svg{flex:none}
     .panel-head h3{margin:0;font-size:.8rem;font-weight:900;text-transform:uppercase;letter-spacing:.09em;color:#cbd5e1}
-    .panel-body{padding:18px}
+    .panel-head .ph-note{margin-left:auto;font-size:.64rem;font-weight:800;color:var(--dim);letter-spacing:.04em}
+    .panel-body{padding:20px}
 
     /* media */
     .media{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);
         box-shadow:0 20px 50px -20px rgba(0,0,0,.9);background:#000}
-    .media .ratio{position:relative;width:100%;padding-bottom:56.25%}
+    .media .ratio{position:relative;width:100%;aspect-ratio:16/9;max-height:70vh}
     .media iframe,.media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0;display:block}
     .media img{cursor:zoom-in}
 
-    /* verdict note */
-    .note-text{font-size:.95rem;line-height:1.65;color:#e2e8f0;font-style:italic}
-    .note-kicker{font-size:.66rem;font-weight:900;text-transform:uppercase;letter-spacing:.12em;color:var(--dim);margin:0 0 8px}
+    .note-text{font-size:1rem;line-height:1.7;color:#e2e8f0;font-style:italic;margin:0}
 
     /* description */
-    .steam-desc{font-size:.9rem;line-height:1.75;color:#cbd5e1;word-break:break-word}
-    .steam-desc h2{font-size:1.25rem;font-weight:900;color:#93c5fd;margin:22px 0 8px}
+    .steam-desc{font-size:.95rem;line-height:1.8;color:#cbd5e1;word-break:break-word}
+    .steam-desc h2{font-size:1.3rem;font-weight:900;color:#93c5fd;margin:24px 0 8px}
     .steam-desc strong{color:#e2e8f0}
     .steam-desc i{color:#94a3b8}
-    .steam-desc ul{margin:10px 0;padding-left:22px}
-    .steam-desc li{margin:4px 0}
-    .steam-desc img{max-width:100%;height:auto;border-radius:10px;margin:12px 0;display:block}
+    .steam-desc ul{margin:10px 0;padding-left:24px}
+    .steam-desc li{margin:5px 0}
+    .steam-desc img{max-width:100%;height:auto;border-radius:10px;margin:14px 0;display:block}
     .steam-desc a{color:#60a5fa;text-decoration:underline;text-underline-offset:3px}
     .steam-desc br{display:block;content:'';margin:5px 0}
 
-    /* gallery */
-    .gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-    .gallery img{width:100%;height:130px;object-fit:cover;border-radius:10px;border:1px solid var(--line);
+    /* screenshots — full-width band */
+    .shots-panel{margin-top:24px}
+    .gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+    @media(min-width:768px){ .gallery{grid-template-columns:repeat(3,1fr)} }
+    @media(min-width:1200px){ .gallery{grid-template-columns:repeat(4,1fr)} }
+    .gallery img{width:100%;height:clamp(140px,14vw,220px);object-fit:cover;border-radius:10px;border:1px solid var(--line);
         cursor:zoom-in;transition:.25s;display:block}
-    .gallery img:hover{transform:translateY(-3px);border-color:rgba(96,165,250,.55);box-shadow:0 0 24px rgba(59,130,246,.35)}
+    .gallery img:hover{transform:translateY(-4px);border-color:rgba(96,165,250,.55);box-shadow:0 0 26px rgba(59,130,246,.35)}
 
     /* sidebar */
-    .side-sticky{position:sticky;top:78px}
+    .side-sticky{position:sticky;top:76px}
     .btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:12px 14px;text-align:center;
         border-radius:10px;font-weight:900;font-size:.82rem;transition:.2s;margin-bottom:9px;border:1px solid transparent;
         text-decoration:none;cursor:pointer;font-family:inherit}
+    .btn:last-child{margin-bottom:0}
     .btn:hover{transform:translateY(-2px)}
     .btn svg{flex:none}
     .btn-yt{background:linear-gradient(100deg,#ef4444,#f43f5e);color:#fff;box-shadow:0 6px 20px -6px rgba(239,68,68,.55)}
@@ -143,12 +176,18 @@
     .btn-db{background:linear-gradient(100deg,#1e2a4a,#25324f);color:#dbeafe;border-color:var(--line-2)}
     .btn-db:hover{border-color:var(--violet);box-shadow:0 0 20px rgba(167,139,250,.3)}
     .btn-cur{background:linear-gradient(100deg,var(--blue),var(--violet));color:#fff;box-shadow:0 6px 20px -6px rgba(59,130,246,.5)}
-    .spec{margin-top:6px}
-    .spec-row{display:flex;justify-content:space-between;gap:14px;padding:9px 2px;border-bottom:1px dashed var(--line);font-size:.78rem}
-    .spec-row:last-child{border-bottom:none}
-    .spec-row dt{color:var(--dim);font-weight:800;text-transform:uppercase;font-size:.64rem;letter-spacing:.08em;padding-top:2px}
-    .spec-row dd{margin:0;color:#e2e8f0;font-weight:700;text-align:right;word-break:break-word;max-width:60%}
+
+    .spec{margin:0}
+    .spec-row{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:11px 2px;border-bottom:1px dashed var(--line)}
+    .spec-row:last-child{border-bottom:none;padding-bottom:2px}
+    .spec-row dt{color:var(--dim);font-weight:900;text-transform:uppercase;font-size:.62rem;letter-spacing:.09em;padding-top:4px;flex:none}
+    .spec-row dd{margin:0;color:#e2e8f0;font-weight:800;font-size:.8rem;text-align:right;word-break:break-word;max-width:64%}
     .spec-row dd.money{color:#86efac}
+    .spec-row dd.tba{color:var(--dim);font-style:italic;font-weight:700}
+    .spec-offer{display:flex;flex-direction:column;gap:8px;padding:2px 2px 13px;border-bottom:1px dashed var(--line);margin-bottom:2px}
+    .spec-offer dt{color:var(--dim);font-weight:900;text-transform:uppercase;font-size:.62rem;letter-spacing:.09em}
+    .spec-offer dd{margin:0}
+    .spec-offer .offer{width:100%;justify-content:center}
 
     /* lightbox */
     .lightbox{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;padding:26px;
@@ -179,9 +218,10 @@
     @media(max-width:640px){
         .wrap{padding:20px 14px 50px}
         .tb-crumb{font-size:.7rem}
-        .gallery img{height:104px}
-        .gallery{grid-template-columns:repeat(2,1fr)}
         .tb-copy span{display:none}
+        .gallery img{height:110px}
+        .panel-body{padding:16px}
+        .spec-row dd{max-width:58%}
     }
     @media (prefers-reduced-motion:reduce){
         *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
@@ -202,36 +242,37 @@
 
 <div class="page">
     <header class="topbar">
-        <a href="index.html" class="tb-back">
-            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
-            All Reviews
-        </a>
-        <div class="tb-crumb">Steam Curator Review · <b>{{ game.name }}</b></div>
-        <button class="tb-copy" id="copyBtn" type="button" title="Copy a link to this page">
-            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M16 1H4a2 2 0 00-2 2v14h2V3h12V1zm3 4H8a2 2 0 00-2 2v14a2 2 0 002 2h11a2 2 0 002-2V7a2 2 0 00-2-2zm0 16H8V7h11v14z"/></svg>
-            <span>Copy link</span>
-        </button>
+        <div class="tb-inner">
+            <a href="index.html" class="tb-back">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                All Reviews
+            </a>
+            <div class="tb-crumb">Steam Curator Review · <b>{{ game.name }}</b></div>
+            <button class="tb-copy" id="copyBtn" type="button" title="Copy a link to this page">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M16 1H4a2 2 0 00-2 2v14h2V3h12V1zm3 4H8a2 2 0 00-2 2v14a2 2 0 002 2h11a2 2 0 002-2V7a2 2 0 00-2-2zm0 16H8V7h11v14z"/></svg>
+                <span>Copy link</span>
+            </button>
+        </div>
     </header>
 
     <div class="wrap">
         <section class="hero">
-            {% if game.review_type == 'Recommended' %}
-                <span class="verdict v-rec">👍 Recommended</span>
-            {% elif game.review_type == 'Not Recommended' %}
-                <span class="verdict v-not">👎 Not Recommended</span>
-            {% else %}
-                <span class="verdict v-info">ℹ️ Informational</span>
-            {% endif %}
+            <div class="hero-top">
+                {% if game.review_type == 'Recommended' %}
+                    <span class="verdict v-rec">👍 Recommended</span>
+                {% elif game.review_type == 'Not Recommended' %}
+                    <span class="verdict v-not">👎 Not Recommended</span>
+                {% else %}
+                    <span class="verdict v-info">ℹ️ Informational</span>
+                {% endif %}
+                <span class="offer of-{{ offer_key }}"><span class="odot"></span><i>Offer</i>{{ offer_label }}</span>
+            </div>
 
             <h1 class="g-title">{{ game.name }}</h1>
 
             <div class="hero-chips">
-                {% if game.price and game.price != 'See Steam' %}
-                <span class="hchip hc-price"><i>Price</i><b>{{ game.price }}</b></span>
-                {% endif %}
-                {% if game.release_date and game.release_date != 'Unknown' %}
-                <span class="hchip"><i>Released</i><b>{{ game.release_date }}</b></span>
-                {% endif %}
+                <span class="hchip hc-price"><i>Price</i><b>{{ price_txt }}</b></span>
+                <span class="hchip"><i>Release</i><b>{{ release_txt }}</b></span>
                 {% if game.developers and game.developers != 'Unknown' %}
                 <span class="hchip"><i>Developer</i><b>{{ game.developers }}</b></span>
                 {% endif %}
@@ -284,22 +325,6 @@
                         <div class="steam-desc">{{ game.description | safe }}</div>
                     </div>
                 </div>
-
-                {% if game.screenshots %}
-                <div class="panel">
-                    <div class="panel-head">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#22d3ee" viewBox="0 0 24 24"><path d="M21 19V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
-                        <h3>Screenshots</h3>
-                    </div>
-                    <div class="panel-body">
-                        <div class="gallery">
-                            {% for shot in game.screenshots %}
-                            <img src="{{ shot }}" alt="{{ game.name }} screenshot {{ loop.index }}" loading="lazy">
-                            {% endfor %}
-                        </div>
-                    </div>
-                </div>
-                {% endif %}
             </div>
 
             <!-- sidebar -->
@@ -307,7 +332,7 @@
                 <div class="side-sticky">
                     <div class="panel">
                         <div class="panel-head">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#f472b6" viewBox="0 0 24 24"><path d="M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73A3.42 3.42 0 017.46 5.8c0-2.15 1.39-3.7 3.5-3.7l2.54-1.43zM10.75 17.78c-1.53.75-2.31 1.03-3.3 1.74-.58.42-1.16 1.08-1.64 1.7-2.32-.32-4.03-1.04-4.03-1.04A11.86 11.86 0 012 16.53c0-5.31 3.34-8.45 7.76-8.45 3.23 0 5.69 2.23 5.69 5.06 0 2.03-1.17 3.72-4.7 4.64zm11.47-15.66A11.9 11.9 0 0012 0C5.37 0 0 5.37 0 12s5.37 12 12 12 12-5.37 12-12c0-3.15-1.22-6.02-3.22-8.16l-.56-.72z"/></svg>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#f472b6" viewBox="0 0 24 24"><path d="M3.9 12a5 5 0 015-5h3v2h-3a3 3 0 000 6h3v2h-3a5 5 0 01-5-5zm7-1h6v2h-6v-2zm4-4h3a5 5 0 010 10h-3v-2h3a3 3 0 000-6h-3V7z"/></svg>
                             <h3>Quick Links</h3>
                         </div>
                         <div class="panel-body">
@@ -329,18 +354,47 @@
                                 <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
                                 Curator Profile
                             </a>
+                        </div>
+                    </div>
 
-                            <div class="spec">
-                                <div class="spec-row"><dt>Price</dt><dd class="{% if game.price %}money{% endif %}">{{ game.price or 'See Steam' }}</dd></div>
-                                <div class="spec-row"><dt>Release</dt><dd>{{ game.release_date or 'Unknown' }}</dd></div>
+                    <div class="panel">
+                        <div class="panel-head">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#22d3ee" viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                            <h3>Game Details</h3>
+                        </div>
+                        <div class="panel-body">
+                            <dl class="spec">
+                                <div class="spec-offer">
+                                    <dt>Offer</dt>
+                                    <dd><span class="offer of-{{ offer_key }}"><span class="odot"></span>{{ offer_label }}</span></dd>
+                                </div>
+                                <div class="spec-row"><dt>Price</dt><dd class="{% if game.price %}money{% endif %}">{{ price_txt }}</dd></div>
+                                <div class="spec-row"><dt>Release</dt><dd class="{% if release_txt == 'Not announced' %}tba{% endif %}">{{ release_txt }}</dd></div>
                                 <div class="spec-row"><dt>Developer</dt><dd>{{ game.developers or 'Unknown' }}</dd></div>
                                 <div class="spec-row"><dt>Publisher</dt><dd>{{ game.publishers or 'Unknown' }}</dd></div>
-                            </div>
+                            </dl>
                         </div>
                     </div>
                 </div>
             </aside>
         </div>
+
+        {% if game.screenshots %}
+        <div class="panel shots-panel">
+            <div class="panel-head">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#22d3ee" viewBox="0 0 24 24"><path d="M21 19V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+                <h3>Screenshots</h3>
+                <span class="ph-note">Click any image to enlarge</span>
+            </div>
+            <div class="panel-body">
+                <div class="gallery">
+                    {% for shot in game.screenshots %}
+                    <img src="{{ shot }}" alt="{{ game.name }} screenshot {{ loop.index }}" loading="lazy">
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
     </div>
 </div>
 
