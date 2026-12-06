@@ -721,11 +721,16 @@
         if(announce) toast(mode==='shuffle'?'Shuffled the archive':'Sorted: '+({new:'Newest first',old:'Oldest first',name:'Name A–Z'})[mode]);
     }
 
-    /* ---------- collapsible bar ---------- */
+    /* ---------- collapsible bar (debounced state machine) ---------- */
     var bar=document.getElementById('filterBar'), railToggle=document.getElementById('railToggle'), pinBtn=document.getElementById('pinBtn');
     var pinned=lsGet('gx_bar_pinned','0')==='1';
     var autoBar=lsGet('gx_bar_auto','1')==='1';
     var collapsed=lsGet('gx_bar_collapsed', window.innerWidth<1024?'1':'0')==='1';
+    var barCooldownUntil=0;
+    var BAR_SHOW_Y=120;   // always open above this scroll position
+    var BAR_HIDE_Y=420;   // never auto-collapse below this
+    var BAR_MOVE=6;       // minimum scroll distance per frame to count as intent
+
     function paintBar(){
         if(pinned) collapsed=false;
         bar.classList.toggle('collapsed', collapsed);
@@ -736,20 +741,28 @@
         lsSet('gx_bar_pinned', pinned?'1':'0');
         lsSet('gx_bar_auto', autoBar?'1':'0');
     }
+    function setBarCollapsed(next){
+        if(collapsed===next){ paintBar(); return; }
+        collapsed=next;
+        barCooldownUntil=Date.now()+320;
+        paintBar();
+    }
     railToggle.addEventListener('click', function(){
-        if(pinned){ pinned=false; collapsed=true; } else { collapsed=!collapsed; }
-        autoBar=false; paintBar();
+        if(pinned){ pinned=false; }
+        autoBar=false;
+        setBarCollapsed(!collapsed);
     });
     pinBtn.addEventListener('click', function(){
-        pinned=!pinned; autoBar=!pinned; if(pinned) collapsed=false;
-        paintBar(); toast(pinned?'Filters locked open':'Filters auto-hide on scroll');
+        pinned=!pinned; autoBar=!pinned;
+        if(pinned){ setBarCollapsed(false); } else { paintBar(); }
+        toast(pinned?'Filters locked open':'Filters auto-hide on scroll');
     });
     paintBar();
 
     windowStat.addEventListener('click', function(){
         S.win = (S.win==='d7') ? 'all' : 'd7';
         syncButtons(); render();
-        if(collapsed){ collapsed=false; autoBar=false; paintBar(); }
+        if(collapsed){ autoBar=false; setBarCollapsed(false); }
         window.scrollTo({top:0,behavior:reduce?'auto':'smooth'});
         toast(S.win==='d7' ? 'Showing the last 7 days' : 'Showing all time');
     });
@@ -962,10 +975,16 @@
             var y=window.scrollY||0;
             backToTop.classList.toggle('show', y>600);
             if(!reduce) ambWrap.style.transform='translate3d(0,'+Math.min(y*0.05,150)+'px,0)';
-            if(autoBar&&!pinned){
-                if(y>320&&y>lastY+4&&!collapsed){ collapsed=true; paintBar(); }
-                else if((y<lastY-4||y<160)&&collapsed){ collapsed=false; paintBar(); }
+
+            if(autoBar && !pinned && Date.now()>barCooldownUntil){
+                var dy=y-lastY;
+                if(collapsed){
+                    if(y<BAR_SHOW_Y || dy<-BAR_MOVE){ setBarCollapsed(false); }
+                } else {
+                    if(dy>BAR_MOVE && y>BAR_HIDE_Y){ setBarCollapsed(true); }
+                }
             }
+
             if(panelOpen) placePanel();
             lastY=y; ticking=false;
         });
