@@ -14,6 +14,7 @@
         --line:rgba(255,255,255,.08); --line-2:rgba(255,255,255,.16);
         --blue:#3b82f6; --blue-lt:#60a5fa; --cyan:#22d3ee; --violet:#a78bfa;
         --magenta:#d946ef; --green:#22c55e; --amber:#f59e0b; --red:#ef4444; --teal:#14b8a6;
+        --orange:#fb923c;
         --txt:#f1f5f9; --muted:#94a3b8; --dim:#6b7a94;
     }
     *{box-sizing:border-box}
@@ -74,66 +75,106 @@
     .s-window:hover{border-color:var(--cyan);color:#e0f2fe;box-shadow:0 0 16px rgba(34,211,238,.3)}
     .s-window.on{background:linear-gradient(100deg,var(--cyan),var(--blue));color:#04121c;border-color:transparent;
         box-shadow:0 0 18px rgba(34,211,238,.5)}
-    .s-window svg{opacity:.85}
     .s-sync{color:var(--muted);border-color:var(--line-2);font-weight:800}
     .s-sync:hover{border-color:var(--cyan);color:#a5f3fc}
     .s-sync.busy{opacity:.6;pointer-events:none}
     .pulse{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 0 0 currentColor;animation:pulse 2.4s infinite}
     @keyframes pulse{70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
 
-    .head-btn{position:relative;height:38px;flex:none;padding:0 13px;border-radius:11px;display:inline-flex;align-items:center;gap:8px;
+    .head-btn{position:relative;height:38px;flex:none;padding:0 14px;border-radius:11px;display:inline-flex;align-items:center;gap:8px;
         background:rgba(22,31,56,.8);border:1px solid var(--line-2);color:var(--muted);cursor:pointer;transition:.2s;
         font-family:inherit;font-size:.73rem;font-weight:900;text-decoration:none}
     .head-btn:hover{transform:translateY(-2px);color:#fff;border-color:var(--blue)}
-    .head-btn.rss:hover{color:#fb923c;border-color:#fb923c}
+    .head-btn.sub{color:#fdba74;border-color:rgba(251,146,60,.5);
+        background:linear-gradient(100deg,rgba(251,146,60,.16),rgba(217,70,239,.13))}
+    .head-btn.sub:hover{color:#fff;border-color:var(--orange);box-shadow:0 0 22px rgba(251,146,60,.4)}
     .head-btn.ext:hover{color:var(--blue-lt);border-color:var(--blue-lt)}
-    .head-btn.alerts.on{color:#fcd34d;border-color:rgba(245,158,11,.6);background:rgba(245,158,11,.14)}
     .head-btn .dot{position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;
         background:var(--magenta);border:2px solid var(--void);display:none}
     .head-btn .dot.show{display:block;animation:pulse 2s infinite}
 
-    .floating-panel{position:fixed;z-index:70;width:352px;max-width:calc(100vw - 20px);
-        background:rgba(8,12,26,.98);border:1px solid var(--line-2);border-radius:14px;padding:15px;
+    /* ---------- subscribe panel ---------- */
+    .floating-panel{position:fixed;z-index:70;width:392px;max-width:calc(100vw - 20px);
+        background:rgba(8,12,26,.98);border:1px solid var(--line-2);border-radius:16px;padding:16px;
         backdrop-filter:blur(18px);box-shadow:0 26px 70px rgba(0,0,0,.85);display:none;
-        max-height:min(76vh,620px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--violet) transparent}
+        max-height:min(80vh,660px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--orange) transparent}
     .floating-panel::-webkit-scrollbar{width:8px}
     .floating-panel::-webkit-scrollbar-track{background:rgba(255,255,255,.05);border-radius:99px}
-    .floating-panel::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--blue),var(--violet));border-radius:99px;border:2px solid rgba(8,12,26,.98)}
+    .floating-panel::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--orange),var(--magenta));border-radius:99px;border:2px solid rgba(8,12,26,.98)}
     .floating-panel.show{display:block;animation:popIn .22s cubic-bezier(.2,.7,.3,1) both}
     @keyframes popIn{from{opacity:0;transform:translateY(-8px) scale(.97)}to{opacity:1;transform:none}}
-    .fp-title{font-size:.88rem;font-weight:900;margin:0 0 5px;display:flex;align-items:center;gap:8px}
-    .fp-sub{font-size:.71rem;color:var(--muted);margin:0 0 13px;line-height:1.6}
-    .fp-row{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;
-        background:rgba(22,31,56,.7);border:1px solid var(--line);margin-bottom:9px}
-    .fp-row-txt{flex:1;min-width:0}
-    .fp-row-txt strong{display:block;font-size:.75rem;font-weight:900}
-    .fp-row-txt span{display:block;font-size:.65rem;color:var(--dim);line-height:1.5;margin-top:2px}
-    .switch{width:44px;height:24px;border-radius:99px;border:1px solid var(--line-2);background:rgba(255,255,255,.08);
-        position:relative;cursor:pointer;flex:none;transition:.2s}
-    .switch::after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--muted);transition:.2s}
-    .switch.on{background:linear-gradient(100deg,var(--amber),var(--magenta));border-color:transparent}
-    .switch.on::after{left:22px;background:#fff}
-    .np-meter{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:10px;
-        background:rgba(4,6,13,.6);border:1px solid var(--line);margin-bottom:9px}
-    .np-line{display:flex;justify-content:space-between;gap:10px;font-size:.66rem}
-    .np-line i{color:var(--dim);font-weight:800;font-style:normal}
-    .np-line b{color:#cbd5e1;font-weight:900;font-variant-numeric:tabular-nums;text-align:right}
-    .np-line.ok b{color:#86efac}
-    .np-line.warn b{color:#fcd34d}
-    .np-line.bad b{color:#fca5a5}
-    .np-note{padding:10px;border-radius:10px;margin-bottom:9px;
-        background:linear-gradient(100deg,rgba(167,139,250,.13),rgba(34,211,238,.1));
-        border:1px solid rgba(167,139,250,.36)}
-    .np-note strong{display:block;font-size:.72rem;font-weight:900;color:#ddd6fe;margin-bottom:3px}
-    .np-note span{display:block;font-size:.65rem;color:var(--muted);line-height:1.55}
-    .fp-link{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:10px;font-size:.73rem;font-weight:800;
+
+    .signal{display:flex;align-items:center;gap:11px;padding:12px 14px;border-radius:12px;margin-bottom:12px;
+        background:linear-gradient(100deg,rgba(251,146,60,.15),rgba(217,70,239,.12),rgba(34,211,238,.1));
+        border:1px solid rgba(251,146,60,.42)}
+    .sig-beacon{position:relative;width:26px;height:26px;flex:none;display:grid;place-items:center}
+    .sig-beacon i{position:absolute;inset:0;border-radius:50%;border:2px solid var(--orange);opacity:0;animation:ring 2.4s ease-out infinite}
+    .sig-beacon i:nth-child(2){animation-delay:.8s}
+    .sig-beacon i:nth-child(3){animation-delay:1.6s}
+    @keyframes ring{0%{transform:scale(.4);opacity:.9}100%{transform:scale(1.5);opacity:0}}
+    .sig-beacon b{width:9px;height:9px;border-radius:50%;background:var(--orange);box-shadow:0 0 12px var(--orange)}
+    .sig-txt{flex:1;min-width:0}
+    .sig-txt strong{display:block;font-size:.78rem;font-weight:900;color:#fed7aa;letter-spacing:.02em}
+    .sig-txt span{display:block;font-size:.64rem;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
+    .sig-count{flex:none;font-size:.66rem;font-weight:900;padding:3px 9px;border-radius:99px;
+        background:rgba(0,0,0,.32);border:1px solid rgba(251,146,60,.4);color:#fdba74;font-variant-numeric:tabular-nums}
+
+    .fp-title{font-size:.9rem;font-weight:900;margin:0 0 6px}
+    .fp-sub{font-size:.72rem;color:var(--muted);margin:0 0 13px;line-height:1.65}
+    .fp-sub b{color:#e2e8f0}
+    .fp-label{font-size:.6rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:0 0 9px}
+    .fp-hr{height:1px;background:var(--line-2);margin:14px 0}
+
+    .hero-link{display:flex;gap:12px;align-items:flex-start;padding:13px;border-radius:12px;text-decoration:none;
+        background:linear-gradient(100deg,rgba(59,130,246,.16),rgba(167,139,250,.13));
+        border:1px solid rgba(96,165,250,.45);transition:.2s;margin-bottom:4px}
+    .hero-link:hover{transform:translateY(-2px);border-color:var(--blue-lt);box-shadow:0 0 24px rgba(59,130,246,.32)}
+    .hero-link .hl-icon{width:34px;height:34px;flex:none;border-radius:10px;display:grid;place-items:center;
+        background:linear-gradient(140deg,var(--blue),var(--violet));color:#fff}
+    .hero-link strong{display:block;font-size:.79rem;font-weight:900;color:#dbeafe;margin-bottom:3px}
+    .hero-link span{display:block;font-size:.66rem;color:var(--muted);line-height:1.55}
+    .hero-link em{display:inline-block;margin-top:6px;font-style:normal;font-size:.6rem;font-weight:900;
+        letter-spacing:.08em;text-transform:uppercase;color:#86efac}
+
+    .reader-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:9px}
+    .reader{display:flex;align-items:center;gap:8px;padding:10px 11px;border-radius:10px;text-decoration:none;
+        font-size:.72rem;font-weight:800;color:#cbd5e1;background:rgba(22,31,56,.7);
+        border:1px solid var(--line);transition:.18s}
+    .reader:hover{transform:translateY(-2px);color:#fff}
+    .reader i{width:8px;height:8px;border-radius:50%;flex:none;background:currentColor}
+    .r-feedly{color:#86efac}.r-feedly:hover{border-color:var(--green);box-shadow:0 0 16px rgba(34,197,94,.28)}
+    .r-inoreader{color:#93c5fd}.r-inoreader:hover{border-color:var(--blue);box-shadow:0 0 16px rgba(59,130,246,.28)}
+    .r-newsblur{color:#fcd34d}.r-newsblur:hover{border-color:var(--amber);box-shadow:0 0 16px rgba(245,158,11,.28)}
+    .r-feedbin{color:#f0abfc}.r-feedbin:hover{border-color:var(--magenta);box-shadow:0 0 16px rgba(217,70,239,.28)}
+
+    .fp-act{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:10px;font-size:.73rem;font-weight:800;
         color:#cbd5e1;text-decoration:none;border:1px solid var(--line);background:rgba(22,31,56,.55);margin-bottom:7px;
         transition:.18s;width:100%;cursor:pointer;font-family:inherit;text-align:left}
-    .fp-link:hover{border-color:var(--blue);color:#fff;transform:translateX(2px)}
-    .fp-link.accent{border-color:rgba(245,158,11,.4);background:rgba(245,158,11,.1);color:#fcd34d}
-    .fp-link.accent:hover{border-color:var(--amber);color:#fff;background:rgba(245,158,11,.2)}
-    .fp-hr{height:1px;background:var(--line-2);margin:12px 0}
+    .fp-act:hover{border-color:var(--blue);color:#fff;transform:translateX(2px)}
+    .fp-act svg{flex:none}
+    .fp-act.accent{border-color:rgba(251,146,60,.42);background:rgba(251,146,60,.1);color:#fdba74}
+    .fp-act.accent:hover{border-color:var(--orange);color:#fff;background:rgba(251,146,60,.2)}
+    .fp-act .tail{margin-left:auto;font-size:.62rem;color:var(--dim);font-weight:800}
 
+    .feed-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+    .feed-item{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:9px;text-decoration:none;
+        background:rgba(4,6,13,.55);border:1px solid var(--line);border-left:3px solid var(--dim);transition:.16s}
+    .feed-item:hover{transform:translateX(3px);border-color:var(--line-2);background:rgba(26,36,62,.7)}
+    .feed-item.f-rec{border-left-color:var(--green)}
+    .feed-item.f-info{border-left-color:var(--amber)}
+    .feed-item.f-not{border-left-color:var(--red)}
+    .fi-body{flex:1;min-width:0}
+    .fi-title{font-size:.72rem;font-weight:700;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .fi-date{margin-top:2px;font-size:.6rem;color:var(--dim);font-variant-numeric:tabular-nums}
+    .fi-tag{flex:none;font-size:.55rem;font-weight:900;letter-spacing:.07em;text-transform:uppercase;
+        padding:2px 6px;border-radius:5px;background:rgba(255,255,255,.07);color:var(--muted)}
+    .feed-empty{padding:18px 10px;text-align:center;font-size:.72rem;color:var(--dim);line-height:1.6}
+
+    .fp-note{margin:12px 0 0;padding:11px 12px;border-radius:10px;font-size:.65rem;line-height:1.65;color:var(--muted);
+        background:rgba(4,6,13,.55);border:1px dashed var(--line-2)}
+    .fp-note b{color:#cbd5e1}
+
+    /* ---------- filter bar ---------- */
     .filter-bar{position:sticky;top:0;z-index:30;border-bottom:1px solid var(--line);
         background:rgba(6,9,20,.9);backdrop-filter:blur(16px);box-shadow:0 10px 30px -18px rgba(0,0,0,.9);
         animation:fadeDown .7s .07s cubic-bezier(.2,.7,.3,1) both}
@@ -279,10 +320,10 @@
     .back-to-top.show{opacity:1;pointer-events:auto}
     .back-to-top:hover{transform:translateY(-4px) scale(1.06)}
     .toasts{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:max-content;max-width:92vw}
-    .toast{padding:9px 18px;border-radius:99px;font-size:.78rem;font-weight:800;color:#fff;
+    .toast{padding:9px 18px;border-radius:99px;font-size:.78rem;font-weight:800;color:#fff;white-space:nowrap;
         background:rgba(6,9,20,.94);border:1px solid var(--line-2);backdrop-filter:blur(12px);
         box-shadow:0 10px 30px rgba(0,0,0,.6);animation:toastIn .3s cubic-bezier(.2,.7,.3,1) both;
-        max-width:92vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        max-width:92vw;overflow:hidden;text-overflow:ellipsis}
     .toast.out{animation:toastOut .3s ease-in both}
     @keyframes toastIn{from{opacity:0;transform:translateY(-14px) scale(.94)}to{opacity:1;transform:none}}
     @keyframes toastOut{to{opacity:0;transform:translateY(-10px) scale(.96)}}
@@ -295,12 +336,13 @@
         .pill,.tag-filter-btn,.act,.sel,.rail-toggle{font-size:.68rem;padding:4px 9px}
         .sel{padding:4px 24px 4px 9px}
         .act{padding:5px 9px}
-        .head-btn{height:34px;padding:0 10px;font-size:.68rem}
+        .head-btn{height:34px;padding:0 11px;font-size:.68rem}
         .stat{font-size:.62rem;padding:3px 8px}
         .amb-chip{left:12px;bottom:12px;max-width:48vw}
         .amb-name{max-width:120px}
         .back-to-top{bottom:14px;right:14px;width:42px;height:42px}
         .counter{font-size:.66rem}
+        .reader-grid{grid-template-columns:1fr}
     }
     @media (prefers-reduced-motion:reduce){
         *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
@@ -337,18 +379,14 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-2 flex-wrap">
-                    <button class="head-btn alerts" id="alertsBtn" title="Notifications for new games">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M12 22a2.4 2.4 0 002.4-2.4H9.6A2.4 2.4 0 0012 22zm7.2-6v-5.4c0-3.3-1.8-6-4.8-6.7V3a2.4 2.4 0 10-4.8 0v.9c-3 .7-4.8 3.4-4.8 6.7V16l-2.4 2.4v1.2h19.2v-1.2L19.2 16z"/></svg>
-                        <span class="hide-sm">Alerts</span>
-                        <span class="dot" id="alertsDot"></span>
+                    <button class="head-btn sub" id="subBtn" title="Get told when new games land — without visiting this page">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M6.5 20.75A3.25 3.25 0 113.25 17.5a3.25 3.25 0 013.25 3.25zM0 8.18v4.81c6.05.06 10.96 4.97 11.02 11.01h4.82C15.78 15.26 8.72 8.22 0 8.18zM0 0v4.82C12.95 4.93 23.46 15.42 23.59 24h4.41C27.87 8.31 15.28-4.27 0-4.41z"/></svg>
+                        <span class="hide-sm">Subscribe</span>
+                        <span class="dot" id="subDot"></span>
                     </button>
-                    <a href="https://github.com/gogetasuperx/RSSuperx" target="_blank" rel="noopener" class="head-btn ext" title="RSSuperx Chrome extension — keeps watching when this page is closed">
+                    <a href="https://github.com/gogetasuperx/RSSuperx" target="_blank" rel="noopener" class="head-btn ext" title="RSSuperx extension — notifies you while Chrome is open, no page needed">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M20.5 11H19V7c0-1.1-.9-2-2-2h-4V3.5C13 2.12 11.88 1 10.5 1S8 2.12 8 3.5V5H4c-1.1 0-1.99.9-1.99 2v3.8H3.5c1.49 0 2.7 1.21 2.7 2.7s-1.21 2.7-2.7 2.7H2V20c0 1.1.9 2 2 2h3.8v-1.5c0-1.49 1.21-2.7 2.7-2.7s2.7 1.21 2.7 2.7V22H17c1.1 0 2-.9 2-2v-4h1.5c1.38 0 2.5-1.12 2.5-2.5S21.88 11 20.5 11z"/></svg>
                         <span class="hide-lg">Extension</span>
-                    </a>
-                    <a href="rss.xml" class="head-btn rss" title="RSS feed">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M6.503 20.752c0 1.794-1.456 3.248-3.251 3.248-1.796 0-3.252-1.454-3.252-3.248 0-1.794 1.456-3.248 3.252-3.248 1.795.001 3.251 1.454 3.251 3.248zm-6.503-12.572v4.811c6.05.062 10.96 4.966 11.022 11.009h4.817c-.062-8.742-7.115-15.783-15.839-15.82zm0-8.18v4.819c12.951.115 23.457 10.607 23.587 23.587h4.413c-.131-15.693-12.719-28.268-28-28.406z"/></svg>
-                        <span class="hide-lg">RSS</span>
                     </a>
                 </div>
             </div>
@@ -361,7 +399,7 @@
                 <span class="stat s-demo"><b id="stDemo">0</b> demos</span>
                 <span class="stat s-free"><b id="stFree">0</b> free</span>
                 <span class="stat s-access"><b id="stAccess">0</b> request access</span>
-                <button class="stat s-sync" id="syncBtn" title="Click to check the live feed for games newer than this page">
+                <button class="stat s-sync" id="syncBtn" title="Click to compare this page against the live feed">
                     <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 24 24"><path d="M17.65 6.35A8 8 0 1019.73 14h-2.08A6 6 0 1112 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
                     <span id="syncTxt">synced —</span>
                 </button>
@@ -484,53 +522,66 @@
     </main>
 </div>
 
-<div class="floating-panel" id="alertsPanel" role="dialog" aria-label="Notifications">
-    <p class="fp-title">🔔 Notifications</p>
-    <p class="fp-sub">The archive rebuilds every few hours. Here is how you can hear about the games that land.</p>
-
-    <div class="fp-row">
-        <div class="fp-row-txt">
-            <strong>Browser alerts</strong>
-            <span id="alertSub">Re-reads the feed every 10 minutes while this tab is open, and catches you up on anything that landed while you were away.</span>
-        </div>
-        <button class="switch" id="alertSwitch" role="switch" aria-checked="false" aria-label="Browser alerts"></button>
+<div class="floating-panel" id="subPanel" role="dialog" aria-label="Subscribe">
+    <div class="signal">
+        <span class="sig-beacon"><i></i><i></i><i></i><b></b></span>
+        <span class="sig-txt">
+            <strong>Feed is broadcasting</strong>
+            <span id="sigMeta">reading rss.xml…</span>
+        </span>
+        <span class="sig-count" id="sigCount">—</span>
     </div>
 
-    <div class="np-meter">
-        <div class="np-line" id="lnState"><i>Status</i><b>Off</b></div>
-        <div class="np-line" id="lnPerm"><i>Chrome permission</i><b>—</b></div>
-        <div class="np-line" id="lnLast"><i>Last checked</i><b>—</b></div>
-        <div class="np-line" id="lnNext"><i>Next check</i><b>—</b></div>
-        <div class="np-line" id="lnKnown"><i>Feed entries tracked</i><b>0</b></div>
-    </div>
+    <p class="fp-title">Get told without coming here</p>
+    <p class="fp-sub">This page is static — it stops running the moment you close it, so it cannot tap you on the shoulder later. <b>These channels can.</b> They watch the feed in the background and tell you to come visit.</p>
 
-    <button class="fp-link accent" id="testAlert">
-        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 24 24"><path d="M12 22a2.4 2.4 0 002.4-2.4H9.6A2.4 2.4 0 0012 22zm7.2-6v-5.4c0-3.3-1.8-6-4.8-6.7V3a2.4 2.4 0 10-4.8 0v.9c-3 .7-4.8 3.4-4.8 6.7V16l-2.4 2.4v1.2h19.2v-1.2L19.2 16z"/></svg>
-        Send a test notification
-    </button>
-    <button class="fp-link" id="checkNow">
-        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 24 24"><path d="M17.65 6.35A8 8 0 1019.73 14h-2.08A6 6 0 1112 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
-        Check for new games right now
-    </button>
+    <a class="hero-link" href="https://github.com/gogetasuperx/RSSuperx" target="_blank" rel="noopener">
+        <span class="hl-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M20.5 11H19V7c0-1.1-.9-2-2-2h-4V3.5C13 2.12 11.88 1 10.5 1S8 2.12 8 3.5V5H4c-1.1 0-2 .9-2 2v3.8h1.5a2.7 2.7 0 010 5.4H2V20c0 1.1.9 2 2 2h3.8v-1.5a2.7 2.7 0 015.4 0V22H17c1.1 0 2-.9 2-2v-4h1.5a2.5 2.5 0 000-5z"/></svg>
+        </span>
+        <span>
+            <strong>RSSuperx browser extension</strong>
+            <span>Watches this feed in the background and notifies you while Chrome is open — this page never has to be loaded.</span>
+            <em>Built for this archive →</em>
+        </span>
+    </a>
 
     <div class="fp-hr"></div>
-
-    <div class="np-note">
-        <strong>Need alerts when Chrome is closed?</strong>
-        <span>A web page stops running the moment its tab or browser closes, so it cannot notify you then. The RSSuperx extension keeps watching in the background and does.</span>
+    <p class="fp-label">One-click add to a reader</p>
+    <div class="reader-grid">
+        <a class="reader r-feedly" id="rFeedly" target="_blank" rel="noopener"><i></i>Feedly</a>
+        <a class="reader r-inoreader" id="rInoreader" target="_blank" rel="noopener"><i></i>Inoreader</a>
+        <a class="reader r-newsblur" id="rNewsBlur" target="_blank" rel="noopener"><i></i>NewsBlur</a>
+        <a class="reader r-feedbin" id="rFeedbin" target="_blank" rel="noopener"><i></i>Feedbin</a>
     </div>
-    <a class="fp-link" href="https://github.com/gogetasuperx/RSSuperx" target="_blank" rel="noopener">
-        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 24 24"><path d="M20.5 11H19V7c0-1.1-.9-2-2-2h-4V3.5C13 2.12 11.88 1 10.5 1S8 2.12 8 3.5V5H4c-1.1 0-2 .9-2 2v3.8h1.5a2.7 2.7 0 010 5.4H2V20c0 1.1.9 2 2 2h3.8v-1.5a2.7 2.7 0 015.4 0V22H17c1.1 0 2-.9 2-2v-4h1.5a2.5 2.5 0 000-5z"/></svg>
-        Install the RSSuperx extension
-    </a>
-    <button class="fp-link" id="copyFeed">
+    <button class="fp-act accent" id="copyFeed" type="button">
         <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 24 24"><path d="M16 1H4a2 2 0 00-2 2v14h2V3h12V1zm3 4H8a2 2 0 00-2 2v14a2 2 0 002 2h11a2 2 0 002-2V7a2 2 0 00-2-2zm0 16H8V7h11v14z"/></svg>
-        Copy RSS link for any reader
+        Copy feed URL<span class="tail">any reader</span>
     </button>
-    <a class="fp-link" href="rss.xml">
-        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 24 24"><path d="M6.5 20.75A3.25 3.25 0 113.25 17.5a3.25 3.25 0 013.25 3.25zM0 8.18v4.81c6.05.06 10.96 4.97 11.02 11.01h4.82C15.78 15.26 8.72 8.22 0 8.18z"/></svg>
-        Open the raw feed
+    <a class="fp-act" id="nativeFeed">
+        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm-1 5h2v6h-2V7zm0 8h2v2h-2v-2z"/></svg>
+        Open in a desktop feed app<span class="tail">feed://</span>
     </a>
+    <a class="fp-act" href="rss.xml" target="_blank" rel="noopener">
+        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 24 24"><path d="M6.5 20.75A3.25 3.25 0 113.25 17.5a3.25 3.25 0 013.25 3.25zM0 8.18v4.81c6.05.06 10.96 4.97 11.02 11.01h4.82C15.78 15.26 8.72 8.22 0 8.18z"/></svg>
+        View the raw feed
+    </a>
+
+    <div class="fp-hr"></div>
+    <p class="fp-label">What subscribers are getting right now</p>
+    <ol class="feed-list" id="feedList">
+        <li class="feed-empty">Loading the newest entries from the live feed…</li>
+    </ol>
+
+    <div class="fp-hr"></div>
+    <button class="fp-act" id="checkNow" type="button">
+        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 24 24"><path d="M17.65 6.35A8 8 0 1019.73 14h-2.08A6 6 0 1112 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+        Compare this page with the feed<span class="tail">while you're here</span>
+    </button>
+
+    <p class="fp-note">
+        <b>Honest limits.</b> Every channel above reads <code>rss.xml</code>, which is only rewritten when the archive rebuilds. The rebuild runs on GitHub's schedule, and that schedule sometimes slips by hours — no subscriber can hear about a game before it has been scraped. Separately, Steam hides some non-English titles from logged-out scraping, so those reviews may never reach the feed at all.
+    </p>
 </div>
 
 <div class="amb-chip" id="ambChip" aria-hidden="true">
@@ -558,8 +609,6 @@
 
     function lsGet(k,fb){ try{ var v=localStorage.getItem(k); return v===null?fb:v; }catch(e){ return fb; } }
     function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
-    function loadSet(k){ try{ return new Set(JSON.parse(localStorage.getItem(k)||'[]')); }catch(e){ return new Set(); } }
-    function saveSet(k,s){ try{ localStorage.setItem(k, JSON.stringify(Array.from(s).slice(-4000))); }catch(e){} }
 
     var grid=document.getElementById('grid');
     var nodes=Array.prototype.slice.call(grid.querySelectorAll('.card'));
@@ -617,7 +666,7 @@
     function paintSync(){
         if(!buildTs){ syncTxt.textContent='live archive'; return; }
         syncTxt.textContent='synced '+relTime(Math.max(0, Date.now()/1000-buildTs));
-        syncBtn.title='Generated '+new Date(buildTs*1000).toLocaleString()+'. Click to check the live feed for newer games.';
+        syncBtn.title='Generated '+new Date(buildTs*1000).toLocaleString()+'. Click to compare this page against the live feed.';
     }
     paintSync(); setInterval(paintSync,60000);
 
@@ -841,211 +890,147 @@
     }
     wheelH(document.getElementById('tagScroll')); wheelH(railChips);
 
-    /* ---------- top-layer panel ---------- */
-    var alertsBtn=document.getElementById('alertsBtn'), alertsPanel=document.getElementById('alertsPanel');
+    /* ---------- subscribe panel ---------- */
+    var subBtn=document.getElementById('subBtn'), subPanel=document.getElementById('subPanel'), subDot=document.getElementById('subDot');
     var panelOpen=false;
     function placePanel(){
         if(!panelOpen) return;
-        var r=alertsBtn.getBoundingClientRect();
-        var w=alertsPanel.offsetWidth, h=alertsPanel.offsetHeight;
+        var r=subBtn.getBoundingClientRect();
+        var w=subPanel.offsetWidth, h=subPanel.offsetHeight;
         var left=Math.min(Math.max(8, r.right-w), Math.max(8, window.innerWidth-w-8));
         var top=r.bottom+10;
         if(top+h>window.innerHeight-8) top=Math.max(8, window.innerHeight-h-8);
-        alertsPanel.style.left=left+'px';
-        alertsPanel.style.top=top+'px';
+        subPanel.style.left=left+'px';
+        subPanel.style.top=top+'px';
     }
-    function closePanel(){ alertsPanel.classList.remove('show'); panelOpen=false; }
-    alertsBtn.addEventListener('click', function(e){
+    function closePanel(){ subPanel.classList.remove('show'); panelOpen=false; }
+    subBtn.addEventListener('click', function(e){
         e.stopPropagation();
         if(panelOpen){ closePanel(); return; }
-        alertsPanel.classList.add('show'); panelOpen=true;
-        document.getElementById('alertsDot').classList.remove('show');
-        paintAlerts(); placePanel();
+        subPanel.classList.add('show'); panelOpen=true;
+        subDot.classList.remove('show');
+        placePanel();
+        if(!feedLoaded) loadFeed();
     });
-    alertsPanel.addEventListener('click', function(e){ e.stopPropagation(); });
+    subPanel.addEventListener('click', function(e){ e.stopPropagation(); });
     document.addEventListener('click', closePanel);
 
-    /* ---------- live update check ---------- */
-    var banner=document.getElementById('updateBanner'), ubText=document.getElementById('ubText');
-    var checking=false;
+    var feedUrl=new URL('rss.xml', location.href).href;
+    var enc=encodeURIComponent(feedUrl);
+    document.getElementById('rFeedly').href='https://feedly.com/i/subscription/feed/'+enc;
+    document.getElementById('rInoreader').href='https://www.inoreader.com/?add_feed='+enc;
+    document.getElementById('rNewsBlur').href='https://www.newsblur.com/?url='+enc;
+    document.getElementById('rFeedbin').href='https://feedbin.com/?subscribe='+enc;
+    document.getElementById('nativeFeed').href='feed:'+feedUrl.replace(/^https?:/,'');
+
+    document.getElementById('copyFeed').addEventListener('click', function(){
+        function done(){ toast('Feed URL copied — paste it into any reader'); }
+        function fallback(){
+            var ta=document.createElement('textarea'); ta.value=feedUrl; ta.style.position='fixed'; ta.style.opacity='0';
+            document.body.appendChild(ta); ta.select();
+            try{ document.execCommand('copy'); done(); }catch(e){ toast(feedUrl); }
+            document.body.removeChild(ta);
+        }
+        if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(feedUrl).then(done).catch(fallback);
+        else fallback();
+    });
+
+    /* ---------- live feed ---------- */
+    var feedLoaded=false, feedLoading=false;
     function readFeed(){
         return fetch('rss.xml',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(txt){
             var doc=new DOMParser().parseFromString(txt,'text/xml');
-            if(doc.getElementsByTagName('parsererror').length) return [];
-            return Array.prototype.slice.call(doc.getElementsByTagName('item')).map(function(n){
-                var t=n.getElementsByTagName('title')[0], l=n.getElementsByTagName('link')[0];
+            if(doc.getElementsByTagName('parsererror').length) return {items:[],built:null};
+            var ch=doc.getElementsByTagName('channel')[0];
+            var bd=ch?ch.getElementsByTagName('lastBuildDate')[0]:null;
+            var built=bd?new Date(bd.textContent):null;
+            var list=Array.prototype.slice.call(doc.getElementsByTagName('item')).map(function(n){
+                var t=n.getElementsByTagName('title')[0], l=n.getElementsByTagName('link')[0],
+                    p=n.getElementsByTagName('pubDate')[0], d=n.getElementsByTagName('description')[0];
                 var link=l?l.textContent:'';
                 var m=link.match(/game_(\d+)\.html/);
-                return {id:m?m[1]:'', title:t?t.textContent:'New game', link:link};
-            }).filter(function(x){ return !!x.id; });
+                var desc=d?d.textContent:'';
+                var verdict=/^Not Recommended/.test(desc)?'not':(/^Recommended/.test(desc)?'rec':(/^Informational/.test(desc)?'info':''));
+                return {
+                    id:m?m[1]:'', title:t?t.textContent:'New game', link:link,
+                    date:p?new Date(p.textContent):null, verdict:verdict
+                };
+            });
+            return {items:list, built:(built&&!isNaN(built))?built:null};
         });
     }
+    function verdictTag(v){
+        return v==='rec'?'Rec':(v==='not'?'Avoid':(v==='info'?'Info':'Review'));
+    }
+    function paintFeed(data){
+        var listEl=document.getElementById('feedList');
+        var sigMeta=document.getElementById('sigMeta');
+        var sigCount=document.getElementById('sigCount');
+        var all=data.items||[];
+        sigCount.textContent=all.length+' entries';
+        if(data.built){
+            sigMeta.textContent='feed rebuilt '+relTime((Date.now()-data.built.getTime())/1000);
+        } else {
+            sigMeta.textContent='live feed · rss.xml';
+        }
+        if(!all.length){
+            listEl.innerHTML='<li class="feed-empty">The feed returned no entries just now. Try the raw feed link above.</li>';
+            return;
+        }
+        listEl.innerHTML=all.slice(0,5).map(function(x){
+            var when=x.date&&!isNaN(x.date)?relTime((Date.now()-x.date.getTime())/1000):'—';
+            var cls=x.verdict?' f-'+x.verdict:'';
+            var href=x.link||('game_'+x.id+'.html');
+            return '<li><a class="feed-item'+cls+'" href="'+href.replace(/"/g,'&quot;')+'">'+
+                '<span class="fi-body"><span class="fi-title">'+esc(x.title)+'</span>'+
+                '<span class="fi-date">'+esc(when)+'</span></span>'+
+                '<span class="fi-tag">'+verdictTag(x.verdict)+'</span></a></li>';
+        }).join('');
+    }
+    function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+        return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+    function loadFeed(){
+        if(feedLoading) return Promise.resolve(null);
+        feedLoading=true;
+        return readFeed().then(function(data){
+            feedLoaded=true; paintFeed(data); return data;
+        }).catch(function(){
+            document.getElementById('feedList').innerHTML='<li class="feed-empty">Could not reach the feed just now.</li>';
+            document.getElementById('sigMeta').textContent='feed unreachable';
+            return null;
+        }).then(function(d){ feedLoading=false; return d; });
+    }
+
+    /* ---------- compare page to feed ---------- */
+    var banner=document.getElementById('updateBanner'), ubText=document.getElementById('ubText');
+    var checking=false;
     function checkUpdates(manual){
         if(checking) return;
         checking=true; syncBtn.classList.add('busy');
-        readFeed().then(function(list){
-            var fresh=list.filter(function(x){ return !pageIds.has(x.id); });
+        readFeed().then(function(data){
+            var fresh=(data.items||[]).filter(function(x){ return x.id && !pageIds.has(x.id); });
             if(fresh.length){
                 ubText.textContent=fresh.length+' newer game'+(fresh.length>1?'s are':' is')+' live: '+fresh.slice(0,3).map(function(f){return f.title;}).join(' · ');
                 banner.classList.add('show');
-                document.getElementById('alertsDot').classList.add('show');
+                subDot.classList.add('show');
                 if(manual) toast(fresh.length+' new game'+(fresh.length>1?'s':'')+' available');
             } else if(manual){
-                toast('You are looking at the newest archive');
+                toast('This page already matches the feed');
             }
         }).catch(function(){ if(manual) toast('Could not reach the feed just now'); })
           .then(function(){ checking=false; syncBtn.classList.remove('busy'); });
     }
     syncBtn.addEventListener('click', function(){ checkUpdates(true); });
-    document.getElementById('checkNow').addEventListener('click', function(){ checkUpdates(true); pollFeed(true); });
+    document.getElementById('checkNow').addEventListener('click', function(){ checkUpdates(true); loadFeed(); });
     document.getElementById('ubClose').addEventListener('click', function(){ banner.classList.remove('show'); });
     document.getElementById('ubReload').addEventListener('click', function(){ location.href=location.pathname+'?t='+Date.now(); });
 
-    /* ---------- browser alerts ---------- */
-    var sw=document.getElementById('alertSwitch'), alertSub=document.getElementById('alertSub');
-    var lnState=document.getElementById('lnState'), lnPerm=document.getElementById('lnPerm');
-    var lnLast=document.getElementById('lnLast'), lnNext=document.getElementById('lnNext'), lnKnown=document.getElementById('lnKnown');
-    var ALERT_KEY='gx_alerts', FEED_KEY='gx_feed_ids', CHECK_KEY='gx_feed_check';
-    var POLL_SEC=600;
-    var feedTimer=null, feedIds=loadSet(FEED_KEY), polling=false;
-    var supported=('Notification' in window)&&('fetch' in window)&&(location.protocol==='https:'||location.hostname==='localhost');
-
-    function alertsOn(){ return supported && lsGet(ALERT_KEY,'0')==='1' && Notification.permission==='granted'; }
-    function setLine(el, text, tone){
-        el.querySelector('b').textContent=text;
-        el.className='np-line'+(tone?' '+tone:'');
-    }
-    function paintAlerts(){
-        var on=alertsOn();
-        sw.classList.toggle('on',on); sw.setAttribute('aria-checked', on?'true':'false');
-        alertsBtn.classList.toggle('on',on);
-        setLine(lnKnown, String(feedIds.size));
-        var last=parseFloat(lsGet(CHECK_KEY,'0'))||0;
-        setLine(lnLast, last?relTime(Date.now()/1000-last):'not yet');
-        if(!supported){
-            setLine(lnState,'Unavailable','bad');
-            setLine(lnPerm,'not supported','bad');
-            setLine(lnNext,'—');
-            alertSub.textContent='This browser cannot show notifications from a page. Use the extension or an RSS reader.';
-            sw.style.opacity='.45'; sw.style.cursor='not-allowed';
-            return;
-        }
-        var perm=Notification.permission;
-        setLine(lnPerm, perm==='granted'?'allowed':(perm==='denied'?'blocked':'not asked yet'),
-            perm==='granted'?'ok':(perm==='denied'?'bad':'warn'));
-        if(perm==='denied'){
-            setLine(lnState,'Blocked','bad');
-            setLine(lnNext,'—');
-            alertSub.textContent='Chrome is blocking notifications for this site. Open the padlock in the address bar and set Notifications to Allow.';
-            return;
-        }
-        if(on){
-            setLine(lnState, polling?'Checking…':'Watching','ok');
-            var next=last?Math.max(0,Math.round((last+POLL_SEC)-Date.now()/1000)):null;
-            setLine(lnNext, next===null?'shortly':(next<60?next+' s':Math.round(next/60)+' min'));
-            alertSub.textContent='Re-reads the feed every 10 minutes while this tab is open, and catches you up on anything that landed while you were away.';
-        } else {
-            setLine(lnState,'Off','warn');
-            setLine(lnNext,'—');
-            alertSub.textContent = perm==='granted'
-                ? 'Chrome already allows notifications — flip the switch to start watching.'
-                : 'Flip the switch to grant permission and start watching.';
-        }
-    }
-    function notify(found){
-        try{
-            var n=new Notification(found.length+' new game'+(found.length>1?'s':'')+' on GogetaSuperx',{
-                body:found.slice(0,3).map(function(f){return f.title;}).join(' · '),
-                tag:'gx-new'
-            });
-            n.onclick=function(){ window.focus(); if(found[0].link) location.href=found[0].link; n.close(); };
-        }catch(e){}
-        document.getElementById('alertsDot').classList.add('show');
-        toast('🔔 '+found.length+' new game'+(found.length>1?'s':'')+' since your last visit');
-    }
-    function pollFeed(forceNotify){
-        if(!alertsOn()||polling) return;
-        polling=true; paintAlerts();
-        readFeed().then(function(list){
-            var firstEver=feedIds.size===0, found=[];
-            list.forEach(function(x){ if(!feedIds.has(x.id)){ feedIds.add(x.id); found.push(x); } });
-            saveSet(FEED_KEY,feedIds);
-            lsSet(CHECK_KEY,String(Math.floor(Date.now()/1000)));
-            if(found.length && (!firstEver || forceNotify)){
-                notify(found);
-                checkUpdates(false);
-            }
-        }).catch(function(){})
-          .then(function(){ polling=false; paintAlerts(); });
-    }
-    function startFeed(){
-        stopFeed();
-        if(!alertsOn()) return;
-        pollFeed(false);
-        feedTimer=setInterval(function(){ pollFeed(false); }, POLL_SEC*1000);
-    }
-    function stopFeed(){ if(feedTimer){ clearInterval(feedTimer); feedTimer=null; } }
-
-    sw.addEventListener('click', function(){
-        if(!supported){ toast('Notifications unavailable in this browser'); return; }
-        if(alertsOn()){ lsSet(ALERT_KEY,'0'); stopFeed(); paintAlerts(); toast('Browser alerts off'); return; }
-        if(Notification.permission==='denied'){ paintAlerts(); toast('Chrome is blocking notifications for this site'); return; }
-        Notification.requestPermission().then(function(p){
-            if(p==='granted'){
-                lsSet(ALERT_KEY,'1');
-                if(feedIds.size===0){ pollFeed(false); }
-                startFeed();
-                toast('Alerts on — you will be caught up on return');
-            } else {
-                lsSet(ALERT_KEY,'0'); toast('Permission not granted');
-            }
-            paintAlerts();
-        }).catch(function(){ toast('Could not request permission'); });
-    });
-
-    document.getElementById('testAlert').addEventListener('click', function(){
-        if(!supported){ toast('Notifications unavailable in this browser'); return; }
-        function fire(){
-            try{
-                var n=new Notification('Test alert · GogetaSuperx',{
-                    body:'Browser alerts are working. Real alerts name the games that just landed.',
-                    tag:'gx-test'
-                });
-                n.onclick=function(){ window.focus(); n.close(); };
-                toast('Test notification sent — check your system tray');
-            }catch(e){ toast('Could not create the notification'); }
-        }
-        if(Notification.permission==='granted'){ fire(); paintAlerts(); return; }
-        if(Notification.permission==='denied'){ paintAlerts(); toast('Chrome is blocking notifications for this site'); return; }
-        Notification.requestPermission().then(function(p){
-            if(p==='granted'){ lsSet(ALERT_KEY,'1'); startFeed(); fire(); }
-            else toast('Permission not granted');
-            paintAlerts();
-        }).catch(function(){ toast('Could not request permission'); });
-    });
-
-    document.getElementById('copyFeed').addEventListener('click', function(){
-        var url=new URL('rss.xml', location.href).href;
-        function done(){ toast('RSS link copied'); }
-        function fallback(){
-            var ta=document.createElement('textarea'); ta.value=url; ta.style.position='fixed'; ta.style.opacity='0';
-            document.body.appendChild(ta); ta.select();
-            try{ document.execCommand('copy'); done(); }catch(e){ toast(url); }
-            document.body.removeChild(ta);
-        }
-        if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done).catch(fallback);
-        else fallback();
-    });
-
-    paintAlerts(); startFeed();
-    setInterval(paintAlerts, 30000);
-
     document.addEventListener('visibilitychange', function(){
         if(document.hidden){ stopCycle(); clearTimeout(idleTimer); }
-        else { scheduleCycle(); paintSync(); paintAlerts(); if(alertsOn()) pollFeed(false); }
+        else { scheduleCycle(); paintSync(); }
     });
     document.addEventListener('keydown', function(e){
-        if(e.key==='Escape' && panelOpen){ closePanel(); }
+        if(e.key==='Escape' && panelOpen) closePanel();
     });
 
     var backToTop=document.getElementById('backToTop'), ticking=false, lastY=window.scrollY||0;
@@ -1071,6 +1056,7 @@
     },1600);
 
     syncButtons(); render();
+    loadFeed();
     setTimeout(function(){ checkUpdates(false); }, 1800);
 })();
 {% endraw %}
