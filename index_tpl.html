@@ -97,14 +97,14 @@
     .floating-panel{position:fixed;z-index:70;width:392px;max-width:calc(100vw - 20px);
         background:rgba(8,12,26,.98);border:1px solid var(--line-2);border-radius:16px;padding:16px;
         backdrop-filter:blur(18px);box-shadow:0 26px 70px rgba(0,0,0,.85);display:none;
-        max-height:min(80vh,660px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--orange) transparent}
+        max-height:min(82vh,620px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--orange) transparent}
     .floating-panel::-webkit-scrollbar{width:8px}
     .floating-panel::-webkit-scrollbar-track{background:rgba(255,255,255,.05);border-radius:99px}
     .floating-panel::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--orange),var(--magenta));border-radius:99px;border:2px solid rgba(8,12,26,.98)}
     .floating-panel.show{display:block;animation:popIn .22s cubic-bezier(.2,.7,.3,1) both}
     @keyframes popIn{from{opacity:0;transform:translateY(-8px) scale(.97)}to{opacity:1;transform:none}}
 
-    .signal{display:flex;align-items:center;gap:11px;padding:12px 14px;border-radius:12px;margin-bottom:12px;
+    .signal{display:flex;align-items:center;gap:11px;padding:12px 14px;border-radius:12px;margin-bottom:14px;
         background:linear-gradient(100deg,rgba(251,146,60,.15),rgba(217,70,239,.12),rgba(34,211,238,.1));
         border:1px solid rgba(251,146,60,.42)}
     .sig-beacon{position:relative;width:26px;height:26px;flex:none;display:grid;place-items:center}
@@ -119,15 +119,14 @@
     .sig-count{flex:none;font-size:.66rem;font-weight:900;padding:3px 9px;border-radius:99px;
         background:rgba(0,0,0,.32);border:1px solid rgba(251,146,60,.4);color:#fdba74;font-variant-numeric:tabular-nums}
 
-    .fp-title{font-size:.9rem;font-weight:900;margin:0 0 6px}
-    .fp-sub{font-size:.72rem;color:var(--muted);margin:0 0 13px;line-height:1.65}
-    .fp-sub b{color:#e2e8f0}
-    .fp-label{font-size:.6rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:0 0 9px}
+    .fp-title{font-size:1.02rem;font-weight:900;margin:0 0 7px;letter-spacing:-.01em}
+    .fp-sub{font-size:.73rem;color:var(--muted);margin:0 0 14px;line-height:1.7}
+    .fp-sub b{color:#fdba74;font-weight:800}
     .fp-hr{height:1px;background:var(--line-2);margin:14px 0}
 
     .hero-link{display:flex;gap:12px;align-items:flex-start;padding:13px;border-radius:12px;text-decoration:none;
         background:linear-gradient(100deg,rgba(59,130,246,.16),rgba(167,139,250,.13));
-        border:1px solid rgba(96,165,250,.45);transition:.2s;margin-bottom:4px}
+        border:1px solid rgba(96,165,250,.45);transition:.2s}
     .hero-link:hover{transform:translateY(-2px);border-color:var(--blue-lt);box-shadow:0 0 24px rgba(59,130,246,.32)}
     .hero-link .hl-icon{width:34px;height:34px;flex:none;border-radius:10px;display:grid;place-items:center;
         background:linear-gradient(140deg,var(--blue),var(--violet));color:#fff}
@@ -136,43 +135,17 @@
     .hero-link em{display:inline-block;margin-top:6px;font-style:normal;font-size:.6rem;font-weight:900;
         letter-spacing:.08em;text-transform:uppercase;color:#86efac}
 
-    .reader-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:9px}
-    .reader{display:flex;align-items:center;gap:8px;padding:10px 11px;border-radius:10px;text-decoration:none;
-        font-size:.72rem;font-weight:800;color:#cbd5e1;background:rgba(22,31,56,.7);
-        border:1px solid var(--line);transition:.18s}
-    .reader:hover{transform:translateY(-2px);color:#fff}
-    .reader i{width:8px;height:8px;border-radius:50%;flex:none;background:currentColor}
-    .r-feedly{color:#86efac}.r-feedly:hover{border-color:var(--green);box-shadow:0 0 16px rgba(34,197,94,.28)}
-    .r-inoreader{color:#93c5fd}.r-inoreader:hover{border-color:var(--blue);box-shadow:0 0 16px rgba(59,130,246,.28)}
-    .r-newsblur{color:#fcd34d}.r-newsblur:hover{border-color:var(--amber);box-shadow:0 0 16px rgba(245,158,11,.28)}
-    .r-feedbin{color:#f0abfc}.r-feedbin:hover{border-color:var(--magenta);box-shadow:0 0 16px rgba(217,70,239,.28)}
-
-    .fp-act{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:10px;font-size:.73rem;font-weight:800;
+    .fp-act{display:flex;align-items:center;gap:9px;padding:11px 12px;border-radius:10px;font-size:.74rem;font-weight:800;
         color:#cbd5e1;text-decoration:none;border:1px solid var(--line);background:rgba(22,31,56,.55);margin-bottom:7px;
         transition:.18s;width:100%;cursor:pointer;font-family:inherit;text-align:left}
+    .fp-act:last-child{margin-bottom:0}
     .fp-act:hover{border-color:var(--blue);color:#fff;transform:translateX(2px)}
     .fp-act svg{flex:none}
+    .fp-act .tail{margin-left:auto;font-size:.62rem;color:var(--dim);font-weight:800;white-space:nowrap}
     .fp-act.accent{border-color:rgba(251,146,60,.42);background:rgba(251,146,60,.1);color:#fdba74}
     .fp-act.accent:hover{border-color:var(--orange);color:#fff;background:rgba(251,146,60,.2)}
-    .fp-act .tail{margin-left:auto;font-size:.62rem;color:var(--dim);font-weight:800}
-
-    .feed-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-    .feed-item{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:9px;text-decoration:none;
-        background:rgba(4,6,13,.55);border:1px solid var(--line);border-left:3px solid var(--dim);transition:.16s}
-    .feed-item:hover{transform:translateX(3px);border-color:var(--line-2);background:rgba(26,36,62,.7)}
-    .feed-item.f-rec{border-left-color:var(--green)}
-    .feed-item.f-info{border-left-color:var(--amber)}
-    .feed-item.f-not{border-left-color:var(--red)}
-    .fi-body{flex:1;min-width:0}
-    .fi-title{font-size:.72rem;font-weight:700;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .fi-date{margin-top:2px;font-size:.6rem;color:var(--dim);font-variant-numeric:tabular-nums}
-    .fi-tag{flex:none;font-size:.55rem;font-weight:900;letter-spacing:.07em;text-transform:uppercase;
-        padding:2px 6px;border-radius:5px;background:rgba(255,255,255,.07);color:var(--muted)}
-    .feed-empty{padding:18px 10px;text-align:center;font-size:.72rem;color:var(--dim);line-height:1.6}
-
-    .fp-note{margin:12px 0 0;padding:11px 12px;border-radius:10px;font-size:.65rem;line-height:1.65;color:var(--muted);
-        background:rgba(4,6,13,.55);border:1px dashed var(--line-2)}
-    .fp-note b{color:#cbd5e1}
+    .fp-act.green{border-color:rgba(34,197,94,.42);background:rgba(34,197,94,.1);color:#86efac}
+    .fp-act.green:hover{border-color:var(--green);color:#fff;background:rgba(34,197,94,.2);box-shadow:0 0 16px rgba(34,197,94,.26)}
 
     /* ---------- filter bar ---------- */
     .filter-bar{position:sticky;top:0;z-index:30;border-bottom:1px solid var(--line);
@@ -342,7 +315,6 @@
         .amb-name{max-width:120px}
         .back-to-top{bottom:14px;right:14px;width:42px;height:42px}
         .counter{font-size:.66rem}
-        .reader-grid{grid-template-columns:1fr}
     }
     @media (prefers-reduced-motion:reduce){
         *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
@@ -379,7 +351,7 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-2 flex-wrap">
-                    <button class="head-btn sub" id="subBtn" title="Get told when new games land — without visiting this page">
+                    <button class="head-btn sub" id="subBtn" title="Get notified when new games land">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M6.5 20.75A3.25 3.25 0 113.25 17.5a3.25 3.25 0 013.25 3.25zM0 8.18v4.81c6.05.06 10.96 4.97 11.02 11.01h4.82C15.78 15.26 8.72 8.22 0 8.18zM0 0v4.82C12.95 4.93 23.46 15.42 23.59 24h4.41C27.87 8.31 15.28-4.27 0-4.41z"/></svg>
                         <span class="hide-sm">Subscribe</span>
                         <span class="dot" id="subDot"></span>
@@ -522,7 +494,7 @@
     </main>
 </div>
 
-<div class="floating-panel" id="subPanel" role="dialog" aria-label="Subscribe">
+<div class="floating-panel" id="subPanel" role="dialog" aria-label="Get notified">
     <div class="signal">
         <span class="sig-beacon"><i></i><i></i><i></i><b></b></span>
         <span class="sig-txt">
@@ -532,8 +504,8 @@
         <span class="sig-count" id="sigCount">—</span>
     </div>
 
-    <p class="fp-title">Get told without coming here</p>
-    <p class="fp-sub">This page is static — it stops running the moment you close it, so it cannot tap you on the shoulder later. <b>These channels can.</b> They watch the feed in the background and tell you to come visit.</p>
+    <p class="fp-title">Get notified</p>
+    <p class="fp-sub">This page is static, it stops running the moment you close it, so it cannot tap you on the shoulder later. <b>RSS feed can.</b> It works in background and tells you to come visit.</p>
 
     <a class="hero-link" href="https://github.com/gogetasuperx/RSSuperx" target="_blank" rel="noopener">
         <span class="hl-icon">
@@ -547,41 +519,23 @@
     </a>
 
     <div class="fp-hr"></div>
-    <p class="fp-label">One-click add to a reader</p>
-    <div class="reader-grid">
-        <a class="reader r-feedly" id="rFeedly" target="_blank" rel="noopener"><i></i>Feedly</a>
-        <a class="reader r-inoreader" id="rInoreader" target="_blank" rel="noopener"><i></i>Inoreader</a>
-        <a class="reader r-newsblur" id="rNewsBlur" target="_blank" rel="noopener"><i></i>NewsBlur</a>
-        <a class="reader r-feedbin" id="rFeedbin" target="_blank" rel="noopener"><i></i>Feedbin</a>
-    </div>
+
+    <a class="fp-act green" id="rFeedly" target="_blank" rel="noopener">
+        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5z"/></svg>
+        Add to Feedly<span class="tail">one click</span>
+    </a>
     <button class="fp-act accent" id="copyFeed" type="button">
         <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 24 24"><path d="M16 1H4a2 2 0 00-2 2v14h2V3h12V1zm3 4H8a2 2 0 00-2 2v14a2 2 0 002 2h11a2 2 0 002-2V7a2 2 0 00-2-2zm0 16H8V7h11v14z"/></svg>
         Copy feed URL<span class="tail">any reader</span>
     </button>
     <a class="fp-act" id="nativeFeed">
-        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm-1 5h2v6h-2V7zm0 8h2v2h-2v-2z"/></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 24 24"><path d="M4 4h16v12H4V4zm-2 14h20v2H2v-2zm8-11l5 3-5 3V7z"/></svg>
         Open in a desktop feed app<span class="tail">feed://</span>
     </a>
     <a class="fp-act" href="rss.xml" target="_blank" rel="noopener">
         <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 24 24"><path d="M6.5 20.75A3.25 3.25 0 113.25 17.5a3.25 3.25 0 013.25 3.25zM0 8.18v4.81c6.05.06 10.96 4.97 11.02 11.01h4.82C15.78 15.26 8.72 8.22 0 8.18z"/></svg>
         View the raw feed
     </a>
-
-    <div class="fp-hr"></div>
-    <p class="fp-label">What subscribers are getting right now</p>
-    <ol class="feed-list" id="feedList">
-        <li class="feed-empty">Loading the newest entries from the live feed…</li>
-    </ol>
-
-    <div class="fp-hr"></div>
-    <button class="fp-act" id="checkNow" type="button">
-        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 24 24"><path d="M17.65 6.35A8 8 0 1019.73 14h-2.08A6 6 0 1112 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
-        Compare this page with the feed<span class="tail">while you're here</span>
-    </button>
-
-    <p class="fp-note">
-        <b>Honest limits.</b> Every channel above reads <code>rss.xml</code>, which is only rewritten when the archive rebuilds. The rebuild runs on GitHub's schedule, and that schedule sometimes slips by hours — no subscriber can hear about a game before it has been scraped. Separately, Steam hides some non-English titles from logged-out scraping, so those reviews may never reach the feed at all.
-    </p>
 </div>
 
 <div class="amb-chip" id="ambChip" aria-hidden="true">
@@ -910,17 +864,13 @@
         subPanel.classList.add('show'); panelOpen=true;
         subDot.classList.remove('show');
         placePanel();
-        if(!feedLoaded) loadFeed();
+        loadFeed();
     });
     subPanel.addEventListener('click', function(e){ e.stopPropagation(); });
     document.addEventListener('click', closePanel);
 
     var feedUrl=new URL('rss.xml', location.href).href;
-    var enc=encodeURIComponent(feedUrl);
-    document.getElementById('rFeedly').href='https://feedly.com/i/subscription/feed/'+enc;
-    document.getElementById('rInoreader').href='https://www.inoreader.com/?add_feed='+enc;
-    document.getElementById('rNewsBlur').href='https://www.newsblur.com/?url='+enc;
-    document.getElementById('rFeedbin').href='https://feedbin.com/?subscribe='+enc;
+    document.getElementById('rFeedly').href='https://feedly.com/i/subscription/feed/'+encodeURIComponent(feedUrl);
     document.getElementById('nativeFeed').href='feed:'+feedUrl.replace(/^https?:/,'');
 
     document.getElementById('copyFeed').addEventListener('click', function(){
@@ -936,7 +886,7 @@
     });
 
     /* ---------- live feed ---------- */
-    var feedLoaded=false, feedLoading=false;
+    var feedLoading=false;
     function readFeed(){
         return fetch('rss.xml',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(txt){
             var doc=new DOMParser().parseFromString(txt,'text/xml');
@@ -945,58 +895,31 @@
             var bd=ch?ch.getElementsByTagName('lastBuildDate')[0]:null;
             var built=bd?new Date(bd.textContent):null;
             var list=Array.prototype.slice.call(doc.getElementsByTagName('item')).map(function(n){
-                var t=n.getElementsByTagName('title')[0], l=n.getElementsByTagName('link')[0],
-                    p=n.getElementsByTagName('pubDate')[0], d=n.getElementsByTagName('description')[0];
+                var t=n.getElementsByTagName('title')[0], l=n.getElementsByTagName('link')[0];
                 var link=l?l.textContent:'';
                 var m=link.match(/game_(\d+)\.html/);
-                var desc=d?d.textContent:'';
-                var verdict=/^Not Recommended/.test(desc)?'not':(/^Recommended/.test(desc)?'rec':(/^Informational/.test(desc)?'info':''));
-                return {
-                    id:m?m[1]:'', title:t?t.textContent:'New game', link:link,
-                    date:p?new Date(p.textContent):null, verdict:verdict
-                };
+                return { id:m?m[1]:'', title:t?t.textContent:'New game', link:link };
             });
             return {items:list, built:(built&&!isNaN(built))?built:null};
         });
     }
-    function verdictTag(v){
-        return v==='rec'?'Rec':(v==='not'?'Avoid':(v==='info'?'Info':'Review'));
-    }
-    function paintFeed(data){
-        var listEl=document.getElementById('feedList');
+    function paintSignal(data){
         var sigMeta=document.getElementById('sigMeta');
         var sigCount=document.getElementById('sigCount');
         var all=data.items||[];
         sigCount.textContent=all.length+' entries';
-        if(data.built){
-            sigMeta.textContent='feed rebuilt '+relTime((Date.now()-data.built.getTime())/1000);
-        } else {
-            sigMeta.textContent='live feed · rss.xml';
-        }
-        if(!all.length){
-            listEl.innerHTML='<li class="feed-empty">The feed returned no entries just now. Try the raw feed link above.</li>';
-            return;
-        }
-        listEl.innerHTML=all.slice(0,5).map(function(x){
-            var when=x.date&&!isNaN(x.date)?relTime((Date.now()-x.date.getTime())/1000):'—';
-            var cls=x.verdict?' f-'+x.verdict:'';
-            var href=x.link||('game_'+x.id+'.html');
-            return '<li><a class="feed-item'+cls+'" href="'+href.replace(/"/g,'&quot;')+'">'+
-                '<span class="fi-body"><span class="fi-title">'+esc(x.title)+'</span>'+
-                '<span class="fi-date">'+esc(when)+'</span></span>'+
-                '<span class="fi-tag">'+verdictTag(x.verdict)+'</span></a></li>';
-        }).join('');
+        sigMeta.textContent = data.built
+            ? 'feed rebuilt '+relTime((Date.now()-data.built.getTime())/1000)
+            : 'live feed · rss.xml';
     }
-    function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){
-        return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
     function loadFeed(){
         if(feedLoading) return Promise.resolve(null);
         feedLoading=true;
         return readFeed().then(function(data){
-            feedLoaded=true; paintFeed(data); return data;
+            paintSignal(data); return data;
         }).catch(function(){
-            document.getElementById('feedList').innerHTML='<li class="feed-empty">Could not reach the feed just now.</li>';
-            document.getElementById('sigMeta').textContent='feed unreachable';
+            document.getElementById('sigMeta').textContent='feed unreachable right now';
+            document.getElementById('sigCount').textContent='—';
             return null;
         }).then(function(d){ feedLoading=false; return d; });
     }
@@ -1021,7 +944,6 @@
           .then(function(){ checking=false; syncBtn.classList.remove('busy'); });
     }
     syncBtn.addEventListener('click', function(){ checkUpdates(true); });
-    document.getElementById('checkNow').addEventListener('click', function(){ checkUpdates(true); loadFeed(); });
     document.getElementById('ubClose').addEventListener('click', function(){ banner.classList.remove('show'); });
     document.getElementById('ubReload').addEventListener('click', function(){ location.href=location.pathname+'?t='+Date.now(); });
 
