@@ -2,6 +2,8 @@ import os
 import re
 import json
 import time
+import zlib
+import struct
 import requests
 import datetime
 from collections import Counter
@@ -19,13 +21,201 @@ HEADERS = {
 }
 DATA_DIR = "data"
 OUTPUT_DIR = "public"
-
-# Reviews whose note carries no readable date are parked in this old bucket so they
-# can never float to the top of the archive or pollute the freshness windows.
 UNKNOWN_TS_BASE = 946684800  # 2000-01-01
 
 os.makedirs(DATA_DIR, exist_ok=True)
 os.makedirs(OUTPUT_DIR, exist_ok=True)
+
+SW_SOURCE = r"""/* GogetaSuperx archive service worker */
+const STATE_CACHE = 'gx-state-v1';
+const SYNC_TAG = 'gx-feed';
+
+const OFFLINE = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Offline · GogetaSuperx Steam Games</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;color:#eef2f8;
+background:radial-gradient(120% 90% at 10% -8%,#16265c 0%,transparent 56%),radial-gradient(110% 80% at 92% 0%,#3a1050 0%,transparent 52%),linear-gradient(180deg,#070c1c,#04060d 60%,#06081a)}
+.box{max-width:420px;padding:30px;text-align:center}
+h1{margin:0 0 10px;font-size:1.4rem;letter-spacing:-.02em}
+p{margin:0 0 20px;color:#93a3b8;line-height:1.6;font-size:.9rem}
+a{display:inline-block;padding:11px 20px;border-radius:99px;text-decoration:none;font-weight:800;font-size:.85rem;
+color:#04121c;background:linear-gradient(100deg,#22d3ee,#3b82f6)}
+</style></head><body><div class="box">
+<h1>You are offline</h1>
+<p>The archive needs a connection to load the latest games. Reconnect and try again.</p>
+<a href="./index.html">Try again</a>
+</div></body></html>`;
+
+function scopeUrl(path) {
+  return new URL(path, self.registration.scope).href;
+}
+
+function decodeEntities(s) {
+  return String(s || '')
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&apos;/g, "'")
+    .trim();
+}
+
+function parseFeed(xml) {
+  const out = [];
+  const re = /<item\b[^>]*>([\s\S]*?)<\/item>/gi;
+  let m;
+  while ((m = re.exec(xml))) {
+    const block = m[1];
+    const link = (block.match(/<link\b[^>]*>([\s\S]*?)<\/link>/i) || [])[1] || '';
+    const guid = (block.match(/<guid\b[^>]*>([\s\S]*?)<\/guid>/i) || [])[1] || '';
+    const title = (block.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || '';
+    const id = decodeEntities(guid || link);
+    if (!id) continue;
+    out.push({ id: id, title: decodeEntities(title) || 'New game', link: decodeEntities(link) });
+  }
+  return out;
+}
+
+async function readState() {
+  try {
+    const cache = await caches.open(STATE_CACHE);
+    const res = await cache.match(scopeUrl('__state.json'));
+    if (!res) return { ids: [], last: 0, tracked: 0, lastFound: 0 };
+    const data = await res.json();
+    return {
+      ids: Array.isArray(data.ids) ? data.ids : [],
+      last: data.last || 0,
+      tracked: data.tracked || 0,
+      lastFound: data.lastFound || 0
+    };
+  } catch (e) {
+    return { ids: [], last: 0, tracked: 0, lastFound: 0 };
+  }
+}
+
+async function writeState(state) {
+  const cache = await caches.open(STATE_CACHE);
+  await cache.put(
+    scopeUrl('__state.json'),
+    new Response(JSON.stringify(state), { headers: { 'Content-Type': 'application/json' } })
+  );
+}
+
+async function broadcast(msg) {
+  const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+  all.forEach(function (c) { c.postMessage(msg); });
+}
+
+async function checkFeed(force) {
+  const res = await fetch(scopeUrl('rss.xml'), { cache: 'no-store' });
+  if (!res.ok) throw new Error('Feed HTTP ' + res.status);
+  const items = parseFeed(await res.text());
+
+  const state = await readState();
+  const known = new Set(state.ids);
+  const firstEver = known.size === 0;
+  const fresh = [];
+
+  items.forEach(function (it) {
+    if (!known.has(it.id)) { known.add(it.id); fresh.push(it); }
+  });
+
+  state.ids = Array.from(known).slice(-4000);
+  state.tracked = state.ids.length;
+  state.last = Date.now();
+  state.lastFound = fresh.length;
+  await writeState(state);
+
+  if (fresh.length && (!firstEver || force)) {
+    const names = fresh.slice(0, 3).map(function (f) { return f.title; }).join(' · ');
+    await self.registration.showNotification(
+      fresh.length + ' new game' + (fresh.length > 1 ? 's' : '') + ' on GogetaSuperx',
+      {
+        body: names,
+        tag: 'gx-new-games',
+        icon: scopeUrl('icon-192.png'),
+        badge: scopeUrl('icon-192.png'),
+        data: { url: fresh[0].link || scopeUrl('index.html') }
+      }
+    );
+    await broadcast({ type: 'gx-new-games', count: fresh.length });
+  }
+
+  return { ok: true, fresh: fresh.length, firstEver: firstEver, tracked: state.tracked, last: state.last };
+}
+
+self.addEventListener('install', function (event) {
+  event.waitUntil(self.skipWaiting());
+});
+
+self.addEventListener('activate', function (event) {
+  event.waitUntil(self.clients.claim());
+});
+
+self.addEventListener('fetch', function (event) {
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      fetch(event.request).catch(function () {
+        return new Response(OFFLINE, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+      })
+    );
+  }
+});
+
+self.addEventListener('periodicsync', function (event) {
+  if (event.tag === SYNC_TAG) {
+    event.waitUntil(checkFeed(false).catch(function () {}));
+  }
+});
+
+self.addEventListener('notificationclick', function (event) {
+  event.notification.close();
+  const target = (event.notification.data && event.notification.data.url) || scopeUrl('index.html');
+  event.waitUntil((async function () {
+    const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const client of all) {
+      if (client.url.indexOf(self.registration.scope) === 0) {
+        await client.navigate(target);
+        return client.focus();
+      }
+    }
+    return self.clients.openWindow(target);
+  })());
+});
+
+self.addEventListener('message', function (event) {
+  const msg = event.data || {};
+  const port = event.ports && event.ports[0];
+
+  const work = (async function () {
+    if (msg.type === 'gx-check') {
+      try { return await checkFeed(!!msg.force); }
+      catch (e) { return { ok: false, error: e && e.message ? e.message : 'Check failed' }; }
+    }
+    if (msg.type === 'gx-state') {
+      const s = await readState();
+      return { ok: true, tracked: s.tracked, last: s.last, lastFound: s.lastFound };
+    }
+    if (msg.type === 'gx-test') {
+      await self.registration.showNotification('Test alert · GogetaSuperx', {
+        body: 'Notifications are working. Real alerts name the games that just landed.',
+        tag: 'gx-test',
+        icon: scopeUrl('icon-192.png'),
+        badge: scopeUrl('icon-192.png'),
+        data: { url: scopeUrl('index.html') }
+      });
+      return { ok: true };
+    }
+    return { ok: false, error: 'Unknown message' };
+  })();
+
+  event.waitUntil(work.then(function (result) { if (port) port.postMessage(result); }));
+});
+"""
+
 
 def set_session_cookies(session):
     session.cookies.set('mature_content', '1', domain='store.steampowered.com', path='/')
@@ -33,6 +223,7 @@ def set_session_cookies(session):
     session.cookies.set('birthtime', '283993200', domain='store.steampowered.com', path='/')
     session.cookies.set('lastagecheckage', '1-0-1979', domain='store.steampowered.com', path='/')
     return session
+
 
 def note_date_ts(desc):
     if not desc: return 0
@@ -43,6 +234,7 @@ def note_date_ts(desc):
         except Exception:
             pass
     return 0
+
 
 def classify_offer(price, purchase_text='', curator_desc=''):
     d = (curator_desc or '').lower()
@@ -67,11 +259,127 @@ def classify_offer(price, purchase_text='', curator_desc=''):
     if 'coming soon' in t: return 'coming_soon'
     return 'other'
 
+
 def get_yt_id(url):
     if not url: return None
     if 'youtu.be/' in url: return url.split('youtu.be/')[1].split('?')[0]
     elif 'youtube.com/watch?v=' in url: return url.split('v=')[1].split('&')[0]
     return None
+
+
+def _png_write(path, size, rgba):
+    raw = bytearray()
+    stride = size * 4
+    for y in range(size):
+        raw.append(0)
+        raw.extend(rgba[y * stride:(y + 1) * stride])
+
+    def chunk(tag, data):
+        return (struct.pack('>I', len(data)) + tag + data +
+                struct.pack('>I', zlib.crc32(tag + data) & 0xffffffff))
+
+    ihdr = struct.pack('>IIBBBBB', size, size, 8, 6, 0, 0, 0)
+    png = (b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', ihdr) +
+           chunk(b'IDAT', zlib.compress(bytes(raw), 9)) + chunk(b'IEND', b''))
+    with open(path, 'wb') as f:
+        f.write(png)
+
+
+def _icon_rgba(size, maskable=False):
+    buf = bytearray(size * size * 4)
+    radius = 0 if maskable else int(size * 0.22)
+    scale = (size / 24.0) * (0.66 if maskable else 0.84)
+    off = (size - 24 * scale) / 2.0
+    poly = [(13, 2), (4.5, 13), (10.5, 13), (9, 22), (19, 10), (13, 10), (14, 2)]
+    pts = [(off + x * scale, off + y * scale) for x, y in poly]
+    xs = [p[0] for p in pts]; ys = [p[1] for p in pts]
+    bx0, bx1 = min(xs), max(xs)
+    by0, by1 = min(ys), max(ys)
+    n = len(pts)
+    inv = 1.0 / (2.0 * size)
+
+    for y in range(size):
+        row = y * size * 4
+        for x in range(size):
+            if radius:
+                cx = radius if x < radius else (size - 1 - radius if x > size - 1 - radius else x)
+                cy = radius if y < radius else (size - 1 - radius if y > size - 1 - radius else y)
+                dx = x - cx; dy = y - cy
+                if dx * dx + dy * dy > radius * radius:
+                    continue
+
+            t = (x + y) * inv
+            if t < 0.5:
+                u = t * 2.0
+                r0, g0, b0 = 59, 130, 246
+                r1, g1, b1 = 139, 92, 246
+            else:
+                u = (t - 0.5) * 2.0
+                r0, g0, b0 = 139, 92, 246
+                r1, g1, b1 = 217, 70, 239
+            R = r0 + (r1 - r0) * u
+            G = g0 + (g1 - g0) * u
+            B = b0 + (b1 - b0) * u
+
+            gx = (x - size * 0.24) / (size * 0.55)
+            gy = (y - size * 0.16) / (size * 0.55)
+            glow = 1.0 - (gx * gx + gy * gy)
+            if glow > 0:
+                R += 30 * glow; G += 150 * glow; B += 170 * glow
+
+            if bx0 <= x <= bx1 and by0 <= y <= by1:
+                inside = False
+                j = n - 1
+                px = x + 0.5; py = y + 0.5
+                for i in range(n):
+                    xi, yi = pts[i]; xj, yj = pts[j]
+                    if (yi > py) != (yj > py):
+                        xin = (xj - xi) * (py - yi) / (yj - yi) + xi
+                        if px < xin:
+                            inside = not inside
+                    j = i
+                if inside:
+                    R = G = B = 255
+
+            i = row + x * 4
+            buf[i] = int(max(0, min(255, R)))
+            buf[i + 1] = int(max(0, min(255, G)))
+            buf[i + 2] = int(max(0, min(255, B)))
+            buf[i + 3] = 255
+    return buf
+
+
+def write_app_assets():
+    _png_write(os.path.join(OUTPUT_DIR, 'icon-192.png'), 192, _icon_rgba(192))
+    _png_write(os.path.join(OUTPUT_DIR, 'icon-512.png'), 512, _icon_rgba(512))
+    _png_write(os.path.join(OUTPUT_DIR, 'icon-maskable-512.png'), 512, _icon_rgba(512, True))
+
+    manifest = {
+        "name": "GogetaSuperx Steam Games",
+        "short_name": "GSX Games",
+        "description": "New free games, demos and early access — Steam curator reviews by GogetaSuperx.",
+        "id": "./",
+        "start_url": "./index.html",
+        "scope": "./",
+        "display": "standalone",
+        "orientation": "any",
+        "background_color": "#04060d",
+        "theme_color": "#04060d",
+        "categories": ["games", "entertainment", "news"],
+        "icons": [
+            {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+            {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+            {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+        ]
+    }
+    with open(os.path.join(OUTPUT_DIR, 'manifest.webmanifest'), 'w', encoding='utf-8') as f:
+        json.dump(manifest, f, indent=2)
+
+    with open(os.path.join(OUTPUT_DIR, 'sw.js'), 'w', encoding='utf-8') as f:
+        f.write(SW_SOURCE)
+
+    print("App assets written: manifest, service worker, 3 icons.")
+
 
 def parse_recommendations(soup, start_index):
     entries = []
@@ -108,9 +416,11 @@ def parse_recommendations(soup, start_index):
                         'review_rank': start_index + offset})
     return entries
 
+
 def fetch_curator_reviews():
     seen = {}
     ordered = []
+
     def add_entries(entries, source_name):
         added = 0
         for e in entries:
@@ -180,6 +490,7 @@ def fetch_curator_reviews():
     print(f"Collected {len(ordered)} unique reviews this run")
     return [seen[a] for a in ordered]
 
+
 def fetch_steam_data(appid):
     session = requests.Session()
     session = set_session_cookies(session)
@@ -239,6 +550,7 @@ def fetch_steam_data(appid):
         print(f"Error scraping {appid}: {e}")
         return None
 
+
 def load_saved_games():
     saved = {}
     if os.path.exists(DATA_DIR):
@@ -250,6 +562,7 @@ def load_saved_games():
                 except Exception:
                     pass
     return saved
+
 
 def generate_rss(site_games):
     items = []
@@ -285,6 +598,7 @@ def generate_rss(site_games):
     with open(os.path.join(OUTPUT_DIR, "rss.xml"), "w", encoding="utf-8") as f:
         f.write(rss)
     print(f"RSS feed generated with {len(items)} items.")
+
 
 def build_site(reviews):
     saved = load_saved_games()
@@ -342,9 +656,6 @@ def build_site(reviews):
         with open(os.path.join(DATA_DIR, f"{appid}.json"), 'w') as f:
             json.dump(saved[appid], f)
 
-    # Self-healing pass: every timestamp is derived only from a real note date.
-    # Anything undated (or previously written with a synthetic "now") is repaired
-    # into the old bucket so it can never appear as a fresh review.
     repaired = 0
     for appid, d in saved.items():
         nts = d.get('note_ts') or note_date_ts(d.get('curator_desc', ''))
@@ -387,7 +698,9 @@ def build_site(reviews):
 
     index_tpl.stream(games=site_games, tags=popular_tags, build_ts=int(time.time())).dump(os.path.join(OUTPUT_DIR, "index.html"))
     generate_rss(site_games)
+    write_app_assets()
     print(f"Site generation complete. Total games on site: {len(site_games)}")
+
 
 if __name__ == "__main__":
     reviews = fetch_curator_reviews()
