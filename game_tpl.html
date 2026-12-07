@@ -3,9 +3,24 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{{ game.name }} · GogetaSuperx Steam Games</title>
-<meta property="og:title" content="{{ game.name }} · GogetaSuperx Steam Games">
-{% if game.short_desc %}<meta name="description" content="{{ game.short_desc | e }}">{% endif %}
+<title>{{ game.name }} — {{ game.offer_label }} Review · GogetaSuperx</title>
+<meta name="description" content="{{ game.seo_desc | e }}">
+<link rel="canonical" href="{{ game.canonical }}">
+{% if verification %}<meta name="google-site-verification" content="{{ verification }}">{% endif %}
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="GogetaSuperx Steam Games">
+<meta property="og:title" content="{{ game.name }} — {{ game.offer_label }} Review">
+<meta property="og:description" content="{{ game.seo_desc | e }}">
+<meta property="og:url" content="{{ game.canonical }}">
+<meta property="og:image" content="{{ game.header_image }}">
+<meta property="article:published_time" content="{{ game.published_iso }}">
+<meta property="article:modified_time" content="{{ game.updated_iso }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ game.name }} — {{ game.offer_label }} Review">
+<meta name="twitter:description" content="{{ game.seo_desc | e }}">
+<meta name="twitter:image" content="{{ game.header_image }}">
+<link rel="alternate" type="application/rss+xml" title="GogetaSuperx Steam Games - RSS Feed" href="https://gogetasuperx.github.io/Steam-Games-GogetaSuperx/rss.xml">
+<script type="application/ld+json">{{ game_jsonld | safe }}</script>
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 {% set offer_labels = {
@@ -36,7 +51,6 @@
     ::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--cyan),var(--magenta))}
     a{color:inherit}
 
-    /* ambient backdrop built from this game's own art */
     .bg-root{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
     .bg-base{position:absolute;inset:0;background:
         radial-gradient(125% 95% at 12% -6%,#1b2f6b 0%,transparent 55%),
@@ -60,7 +74,6 @@
         background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
     .page{position:relative;z-index:1}
 
-    /* top bar */
     .topbar{position:sticky;top:0;z-index:40;padding:11px clamp(14px,2vw,32px);
         background:rgba(6,9,20,.88);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);
         box-shadow:0 8px 26px -16px rgba(0,0,0,.9);animation:fadeDown .5s cubic-bezier(.2,.7,.3,1) both}
@@ -79,7 +92,6 @@
 
     .wrap{max-width:var(--shell);margin:0 auto;padding:26px clamp(14px,2vw,32px) 64px}
 
-    /* hero */
     .hero{animation:cardIn .55s .05s cubic-bezier(.2,.7,.3,1) both}
     @keyframes cardIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
     .hero-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
@@ -99,7 +111,6 @@
     .hchip b{color:#e2e8f0;font-weight:800}
     .hc-price b{color:#86efac}
 
-    /* offer state — one hue per Steam offer type */
     .offer{display:inline-flex;align-items:center;gap:8px;padding:6px 15px;border-radius:99px;
         font-size:.78rem;font-weight:900;letter-spacing:.01em;white-space:nowrap}
     .offer i{font-style:normal;font-size:.6rem;font-weight:900;text-transform:uppercase;letter-spacing:.1em;opacity:.72}
@@ -119,7 +130,6 @@
     .g-tag{font-size:.68rem;font-weight:800;padding:4px 11px;border-radius:99px;color:#cbd5e1;
         background:rgba(51,65,85,.85);border:1px solid var(--line)}
 
-    /* layout */
     .content-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;margin-top:26px;align-items:start}
     @media(min-width:1024px){ .content-grid{grid-template-columns:minmax(0,1fr) 340px} }
     @media(min-width:1500px){ .content-grid{grid-template-columns:minmax(0,1fr) 384px;gap:30px} }
@@ -133,7 +143,6 @@
     .panel-head .ph-note{margin-left:auto;font-size:.64rem;font-weight:800;color:var(--dim);letter-spacing:.04em}
     .panel-body{padding:20px}
 
-    /* media */
     .media{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);
         box-shadow:0 20px 50px -20px rgba(0,0,0,.9);background:#000}
     .media .ratio{position:relative;width:100%;aspect-ratio:16/9;max-height:70vh}
@@ -142,7 +151,6 @@
 
     .note-text{font-size:1rem;line-height:1.7;color:#e2e8f0;font-style:italic;margin:0}
 
-    /* description */
     .steam-desc{font-size:.95rem;line-height:1.8;color:#cbd5e1;word-break:break-word}
     .steam-desc h2{font-size:1.3rem;font-weight:900;color:#93c5fd;margin:24px 0 8px}
     .steam-desc strong{color:#e2e8f0}
@@ -153,7 +161,6 @@
     .steam-desc a{color:#60a5fa;text-decoration:underline;text-underline-offset:3px}
     .steam-desc br{display:block;content:'';margin:5px 0}
 
-    /* screenshots — full-width band */
     .shots-panel{margin-top:24px}
     .gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
     @media(min-width:768px){ .gallery{grid-template-columns:repeat(3,1fr)} }
@@ -162,7 +169,6 @@
         cursor:zoom-in;transition:.25s;display:block}
     .gallery img:hover{transform:translateY(-4px);border-color:rgba(96,165,250,.55);box-shadow:0 0 26px rgba(59,130,246,.35)}
 
-    /* sidebar */
     .side-sticky{position:sticky;top:76px}
     .btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:12px 14px;text-align:center;
         border-radius:10px;font-weight:900;font-size:.82rem;transition:.2s;margin-bottom:9px;border:1px solid transparent;
@@ -189,7 +195,6 @@
     .spec-offer dd{margin:0}
     .spec-offer .offer{width:100%;justify-content:center}
 
-    /* lightbox */
     .lightbox{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;padding:26px;
         background:rgba(4,6,13,.94);backdrop-filter:blur(8px)}
     .lightbox.show{display:flex;animation:lbIn .22s ease both}
@@ -286,7 +291,6 @@
         </section>
 
         <div class="content-grid">
-            <!-- main column -->
             <div>
                 {% if game.yt_id %}
                 <div class="media panel">
@@ -327,7 +331,6 @@
                 </div>
             </div>
 
-            <!-- sidebar -->
             <aside>
                 <div class="side-sticky">
                     <div class="panel">
