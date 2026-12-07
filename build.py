@@ -17,7 +17,7 @@ SITE_URL = "https://gogetasuperx.github.io/Steam-Games-GogetaSuperx"
 
 # Paste the token from Search Console → Settings → Ownership verification → HTML tag.
 # Leave empty to omit the meta tag entirely.
-GOOGLE_SITE_VERIFICATION = "<meta name="google-site-verification" content="4FQwxQ4pe52uWtTHgqQV_KCfBvFZPprCUDqDDGACkdo" />"
+GOOGLE_SITE_VERIFICATION = <meta name="google-site-verification" content="4FQwxQ4pe52uWtTHgqQV_KCfBvFZPprCUDqDDGACkdo" />
 
 SITE_DESC = ("Steam curator archive of new free games, demos, playtests and early access titles, "
              "reviewed by GogetaSuperx.")
