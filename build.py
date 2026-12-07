@@ -15,9 +15,8 @@ CURATOR_ID = "44917508"
 CURATOR_URL = f"https://store.steampowered.com/curator/{CURATOR_ID}/"
 SITE_URL = "https://gogetasuperx.github.io/Steam-Games-GogetaSuperx"
 
-# Paste the token from Search Console → Settings → Ownership verification → HTML tag.
-# Leave empty to omit the meta tag entirely.
-GOOGLE_SITE_VERIFICATION = <meta name="google-site-verification" content="4FQwxQ4pe52uWtTHgqQV_KCfBvFZPprCUDqDDGACkdo" />
+# Token string ONLY — the templates wrap this in the <meta> tag themselves.
+GOOGLE_SITE_VERIFICATION = "4FQwxQ4pe52uWtTHgqQV_KCfBvFZPprCUDqDDGACkdo"
 
 SITE_DESC = ("Steam curator archive of new free games, demos, playtests and early access titles, "
              "reviewed by GogetaSuperx.")
