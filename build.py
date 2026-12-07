@@ -2,6 +2,7 @@ import os
 import re
 import json
 import time
+import hashlib
 import requests
 import datetime
 from collections import Counter
@@ -13,6 +14,14 @@ from jinja2 import Environment, FileSystemLoader
 CURATOR_ID = "44917508"
 CURATOR_URL = f"https://store.steampowered.com/curator/{CURATOR_ID}/"
 SITE_URL = "https://gogetasuperx.github.io/Steam-Games-GogetaSuperx"
+
+# Paste the token from Search Console → Settings → Ownership verification → HTML tag.
+# Leave empty to omit the meta tag entirely.
+GOOGLE_SITE_VERIFICATION = "<meta name="google-site-verification" content="4FQwxQ4pe52uWtTHgqQV_KCfBvFZPprCUDqDDGACkdo" />"
+
+SITE_DESC = ("Steam curator archive of new free games, demos, playtests and early access titles, "
+             "reviewed by GogetaSuperx.")
+
 HEADERS = {
     'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
     'Accept-Language': 'en-US,en;q=0.9,zh-CN;q=0.8,zh-TW;q=0.7,zh;q=0.6,ja;q=0.5,ko;q=0.4,ru;q=0.3,de;q=0.2,fr;q=0.1,*;q=0.1',
@@ -20,9 +29,13 @@ HEADERS = {
 DATA_DIR = "data"
 OUTPUT_DIR = "public"
 
-# Reviews whose note carries no readable date are parked in this old bucket so they
-# can never float to the top of the archive or pollute the freshness windows.
 UNKNOWN_TS_BASE = 946684800  # 2000-01-01
+
+OFFER_LABELS = {
+    'free': 'Free', 'demo': 'Demo', 'request_access': 'Request Access',
+    'free_limited_play': 'Free for limited time', 'free_limited_keep': 'Free to keep (limited)',
+    'paid': 'Paid', 'coming_soon': 'Coming Soon', 'other': 'See Steam',
+}
 
 os.makedirs(DATA_DIR, exist_ok=True)
 os.makedirs(OUTPUT_DIR, exist_ok=True)
@@ -36,16 +49,27 @@ def set_session_cookies(session):
     return session
 
 
+def iso_date(ts):
+    try:
+        return datetime.datetime.fromtimestamp(float(ts)).astimezone().strftime('%Y-%m-%d')
+    except Exception:
+        return datetime.datetime.now().strftime('%Y-%m-%d')
+
+
+def clip(text, limit=300):
+    t = re.sub(r'\s+', ' ', (text or '')).strip()
+    if len(t) <= limit:
+        return t
+    return t[:limit - 1].rsplit(' ', 1)[0] + '…'
+
+
 def note_date_ts(desc):
-    """Read the date the curator wrote at the start of the note. Head segment only,
-    so a date mentioned inside the review body can never be mistaken for the post date."""
     if not desc:
         return 0
     s = desc.replace('\u2013', '-').replace('\u2014', '-').strip()
     head = re.split(r'\s+-\s+', s, maxsplit=1)[0].strip()
     if not head:
         return 0
-
     fmts = ("%d %B %Y", "%d %b %Y", "%d %B, %Y", "%d %b, %Y",
             "%B %d, %Y", "%b %d, %Y", "%Y-%m-%d")
     for fmt in fmts:
@@ -53,25 +77,20 @@ def note_date_ts(desc):
             return datetime.datetime.strptime(head, fmt).timestamp()
         except Exception:
             pass
-
     m = re.search(r'(\d{1,2})\s+([A-Za-z]{3,9})\.?,?\s+(\d{4})', head)
     if m:
         for fmt in ("%d %B %Y", "%d %b %Y"):
             try:
-                return datetime.datetime.strptime(
-                    f"{m.group(1)} {m.group(2)} {m.group(3)}", fmt).timestamp()
+                return datetime.datetime.strptime(f"{m.group(1)} {m.group(2)} {m.group(3)}", fmt).timestamp()
             except Exception:
                 pass
-
     m2 = re.search(r'([A-Za-z]{3,9})\.?\s+(\d{1,2}),?\s+(\d{4})', head)
     if m2:
         for fmt in ("%B %d %Y", "%b %d %Y"):
             try:
-                return datetime.datetime.strptime(
-                    f"{m2.group(1)} {m2.group(2)} {m2.group(3)}", fmt).timestamp()
+                return datetime.datetime.strptime(f"{m2.group(1)} {m2.group(2)} {m2.group(3)}", fmt).timestamp()
             except Exception:
                 pass
-
     return 0
 
 
@@ -80,7 +99,6 @@ def classify_offer(price, purchase_text='', curator_desc=''):
     p = (price or '').lower()
     t = (purchase_text or '').lower()
 
-    # 1) PRIMARY: the curator's own label in the review description
     if 'request access' in d: return 'request_access'
     if 'free to keep' in d: return 'free_limited_keep'
     if 'play for free' in d or 'free weekend' in d or 'free until' in d or 'free for limited' in d: return 'free_limited_play'
@@ -88,7 +106,6 @@ def classify_offer(price, purchase_text='', curator_desc=''):
     if 'coming soon' in d: return 'coming_soon'
     if 'free to play' in d or ' - free' in d or d.endswith('free'): return 'free'
 
-    # 2) FALLBACK: Steam purchase text / price
     if 'request access' in t or 'request access' in p: return 'request_access'
     if 'free to keep' in t or 'free to keep' in p: return 'free_limited_keep'
     if 'play for free' in t or 'free weekend' in t or 'free until' in t: return 'free_limited_play'
@@ -272,8 +289,6 @@ def clean_title(raw):
 
 
 def extract_screenshots(soup, limit=4):
-    """Collect Steam screenshot URLs by their /ss_ path signature rather than a
-    single CSS class, then upgrade thumbnails to full size."""
     shots = []
     seen_keys = set()
 
@@ -300,8 +315,6 @@ def extract_screenshots(soup, limit=4):
 
 
 def extract_people(soup, kind):
-    """kind is 'developer' or 'publisher'. Reads the glance rows first, then
-    falls back to the store's /developer/ or /publisher/ links."""
     wanted = kind.lower()
     for row in soup.find_all('div', class_='dev_row'):
         sub = row.find('div', class_='subtitle')
@@ -331,7 +344,6 @@ def extract_people(soup, kind):
             links.append(txt)
     if links:
         return ', '.join(list(dict.fromkeys(links))[:3])
-
     return ''
 
 
@@ -413,8 +425,6 @@ def fetch_steam_data(appid):
                 else:
                     price = 'See Steam'
 
-            offer_type = classify_offer(price, purchase_text)
-
             return {
                 'name': name,
                 'description': desc_html,
@@ -426,7 +436,7 @@ def fetch_steam_data(appid):
                 'publishers': publishers,
                 'release_date': release_date,
                 'price': price,
-                'offer_type': offer_type,
+                'offer_type': classify_offer(price, purchase_text),
             }
 
         except Exception as e:
@@ -460,6 +470,18 @@ def load_saved_games():
     return saved
 
 
+def content_fingerprint(d):
+    parts = [
+        d.get('name', ''), d.get('curator_desc', ''), d.get('yt_link', ''),
+        d.get('review_type', ''), d.get('price', ''), d.get('offer_type', ''),
+        d.get('developers', ''), d.get('publishers', ''), d.get('release_date', ''),
+        d.get('header_image', ''), d.get('short_desc', ''), d.get('description', ''),
+        '|'.join(d.get('tags') or []), '|'.join(d.get('screenshots') or []),
+    ]
+    blob = '\u0001'.join(str(p) for p in parts)
+    return hashlib.sha256(blob.encode('utf-8')).hexdigest()[:16]
+
+
 def generate_rss(site_games):
     items = []
     for g in site_games[:50]:
@@ -485,7 +507,7 @@ def generate_rss(site_games):
         "  <channel>\n"
         "    <title>GogetaSuperx Steam Games</title>\n"
         f"    <link>{SITE_URL}/</link>\n"
-        "    <description>New Free Games Demos Early Access - latest Steam curator reviews by GogetaSuperx</description>\n"
+        f"    <description>{escape(SITE_DESC)}</description>\n"
         "    <language>en</language>\n"
         f"    <lastBuildDate>{now_pub}</lastBuildDate>\n"
         f"    <atom:link href=\"{SITE_URL}/rss.xml\" rel=\"self\" type=\"application/rss+xml\"/>\n"
@@ -498,11 +520,46 @@ def generate_rss(site_games):
     print(f"RSS feed generated with {len(items)} items.")
 
 
+def generate_sitemap(site_games, build_ts):
+    rows = []
+    rows.append((SITE_URL + "/", iso_date(build_ts), "daily", "1.0"))
+    for g in site_games:
+        loc = f"{SITE_URL}/game_{g['appid']}.html"
+        lm = iso_date(g.get('updated_ts') or g.get('first_seen') or build_ts)
+        rows.append((loc, lm, "monthly", "0.6"))
+
+    parts = ['<?xml version="1.0" encoding="UTF-8"?>',
+             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for loc, lm, freq, prio in rows:
+        parts.append("  <url>")
+        parts.append(f"    <loc>{escape(loc)}</loc>")
+        parts.append(f"    <lastmod>{lm}</lastmod>")
+        parts.append(f"    <changefreq>{freq}</changefreq>")
+        parts.append(f"    <priority>{prio}</priority>")
+        parts.append("  </url>")
+    parts.append("</urlset>")
+
+    with open(os.path.join(OUTPUT_DIR, "sitemap.xml"), "w", encoding="utf-8") as f:
+        f.write("\n".join(parts) + "\n")
+    print(f"Sitemap generated with {len(rows)} URLs.")
+
+
+def generate_robots():
+    txt = ("User-agent: *\n"
+           "Allow: /\n"
+           "\n"
+           f"Sitemap: {SITE_URL}/sitemap.xml\n")
+    with open(os.path.join(OUTPUT_DIR, "robots.txt"), "w", encoding="utf-8") as f:
+        f.write(txt)
+    print("robots.txt generated.")
+
+
 def build_site(reviews):
     saved = load_saved_games()
     env = Environment(loader=FileSystemLoader('.'))
     index_tpl = env.get_template('index_tpl.html')
     game_tpl = env.get_template('game_tpl.html')
+    now_ts = int(time.time())
     new_count = 0
 
     for idx, r in enumerate(reviews):
@@ -532,7 +589,6 @@ def build_site(reviews):
                     steam['note_ts'] = note_ts
                     steam['first_seen'] = sort_ts
                     saved[appid] = steam
-                    entry = steam
                 time.sleep(1.5)
         else:
             print(f"Fetching NEW game {appid}...")
@@ -564,13 +620,8 @@ def build_site(reviews):
             new_count += 1
             time.sleep(1.5)
 
-        with open(os.path.join(DATA_DIR, f"{appid}.json"), 'w', encoding='utf-8') as f:
-            json.dump(saved[appid], f, ensure_ascii=False)
-
-    # Self-healing pass: every timestamp derives only from a real note date.
-    # Anything undated, or previously written with a synthetic "now", is repaired
-    # into the old bucket so it can never appear as a fresh review.
     repaired = 0
+    changed = 0
     for appid, d in saved.items():
         nts = d.get('note_ts') or note_date_ts(d.get('curator_desc', ''))
         rank = d.get('review_rank', 999999)
@@ -579,21 +630,41 @@ def build_site(reviews):
             repaired += 1
         d['note_ts'] = nts
         d['first_seen'] = target
+
+        prev = d.get('content_hash')
+        fp = content_fingerprint(d)
+        if prev is None:
+            d['updated_ts'] = int(d.get('first_seen') or now_ts)
+        elif prev != fp:
+            d['updated_ts'] = now_ts
+            changed += 1
+        d['content_hash'] = fp
+        if not d.get('updated_ts'):
+            d['updated_ts'] = int(d.get('first_seen') or now_ts)
+
         with open(os.path.join(DATA_DIR, f"{appid}.json"), 'w', encoding='utf-8') as f:
             json.dump(d, f, ensure_ascii=False)
 
     print(f"Added {new_count} new games. Total saved: {len(saved)}. Timestamps repaired: {repaired}")
+    print(f"Content changed on {changed} pages (sitemap lastmod advanced).")
 
     site_games = []
     for appid, d in saved.items():
+        offer = classify_offer(d.get('price', ''), '', d.get('curator_desc', ''))
+        name = d.get('name') or 'Unknown Game'
+        canonical = f"{SITE_URL}/game_{appid}.html"
+        seo_desc = clip(d.get('short_desc') or d.get('curator_desc') or SITE_DESC, 300)
+        published_iso = iso_date(d.get('note_ts') or d.get('first_seen') or now_ts)
+        updated_iso = iso_date(d.get('updated_ts') or now_ts)
+
         game_info = {
             'appid': appid,
-            'name': d.get('name'),
+            'name': name,
             'header_image': d.get('header_image'),
             'screenshots': d.get('screenshots', []),
             'tags': d.get('tags', []),
             'price': d.get('price', ''),
-            'offer_type': classify_offer(d.get('price', ''), '', d.get('curator_desc', '')),
+            'offer_type': offer,
             'short_desc': d.get('short_desc', ''),
             'description': d.get('description'),
             'developers': d.get('developers'),
@@ -605,9 +676,43 @@ def build_site(reviews):
             'first_seen': d.get('first_seen', 0),
             'has_date': 1 if (d.get('note_ts') or 0) > 0 else 0,
             'review_rank': d.get('review_rank', 999999),
+            'canonical': canonical,
+            'seo_desc': seo_desc,
+            'published_iso': published_iso,
+            'updated_iso': updated_iso,
+            'offer_label': OFFER_LABELS.get(offer, 'See Steam'),
         }
+
+        graph = [
+            {
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {"@type": "ListItem", "position": 1, "name": "All Reviews", "item": SITE_URL + "/"},
+                    {"@type": "ListItem", "position": 2, "name": name, "item": canonical},
+                ],
+            },
+            {
+                "@type": "VideoGame",
+                "name": name,
+                "url": canonical,
+                "image": d.get('header_image'),
+                "description": seo_desc,
+                "datePublished": published_iso,
+                "genre": d.get('tags') or [],
+                "author": {"@type": "Organization", "name": "GogetaSuperx", "url": CURATOR_URL},
+            },
+        ]
+        if game_info['publishers'] and game_info['publishers'] != 'Unknown':
+            graph[1]["publisher"] = {"@type": "Organization", "name": game_info['publishers']}
+
+        game_jsonld = json.dumps({"@context": "https://schema.org", "@graph": graph},
+                                 ensure_ascii=False, indent=2)
+
         site_games.append(game_info)
-        game_tpl.stream(game=game_info).dump(os.path.join(OUTPUT_DIR, f"game_{appid}.html"))
+        game_tpl.stream(game=game_info,
+                        game_jsonld=game_jsonld,
+                        verification=GOOGLE_SITE_VERIFICATION).dump(
+            os.path.join(OUTPUT_DIR, f"game_{appid}.html"))
 
     site_games.sort(key=lambda g: (-(g.get('first_seen') or 0), g.get('review_rank', 999999)))
 
@@ -622,13 +727,53 @@ def build_site(reviews):
     offer_counter = Counter(g.get('offer_type') or 'other' for g in site_games)
     print(f"Offer breakdown: {dict(offer_counter)}")
 
+    index_jsonld = json.dumps({
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "WebSite",
+                "name": "GogetaSuperx Steam Games",
+                "url": SITE_URL + "/",
+                "description": SITE_DESC,
+                "inLanguage": "en",
+            },
+            {
+                "@type": "CollectionPage",
+                "name": "GogetaSuperx Steam Games",
+                "url": SITE_URL + "/",
+                "description": SITE_DESC,
+                "isPartOf": {"@type": "WebSite", "url": SITE_URL + "/"},
+                "mainEntity": {
+                    "@type": "ItemList",
+                    "numberOfItems": len(site_games),
+                    "itemListOrder": "https://schema.org/ItemListOrderDescending",
+                    "itemListElement": [
+                        {"@type": "ListItem", "position": i + 1,
+                         "url": f"{SITE_URL}/game_{g['appid']}.html", "name": g['name']}
+                        for i, g in enumerate(site_games[:25])
+                    ],
+                },
+            },
+        ],
+    }, ensure_ascii=False, indent=2)
+
+    hero_image = site_games[0]['header_image'] if site_games else ''
+
     index_tpl.stream(
         games=site_games,
         tags=popular_tags,
-        build_ts=int(time.time())
+        build_ts=now_ts,
+        canonical=SITE_URL + "/",
+        site_desc=SITE_DESC,
+        game_count=len(site_games),
+        hero_image=hero_image,
+        index_jsonld=index_jsonld,
+        verification=GOOGLE_SITE_VERIFICATION,
     ).dump(os.path.join(OUTPUT_DIR, "index.html"))
 
     generate_rss(site_games)
+    generate_sitemap(site_games, now_ts)
+    generate_robots()
     print(f"Site generation complete. Total games on site: {len(site_games)}")
 
 
