@@ -237,7 +237,7 @@ def fetch_curator_reviews():
 
                 parsed = parse_recommendations(BeautifulSoup(html, 'html.parser'), start)
                 if not parsed:
-                    print("End of reviews reached (no entries parsed).")
+                    print("End of reviews Reached (no entries parsed).")
                     stop = True
                     break
 
@@ -484,7 +484,8 @@ def content_fingerprint(d):
 def generate_rss(site_games):
     items = []
     for g in site_games[:50]:
-        ts = g.get('first_seen') or 0
+        # Use the real build timestamp (updated_ts) for pubDate, fallback to first_seen
+        ts = g.get('updated_ts') or g.get('first_seen') or 0
         dt = datetime.datetime.fromtimestamp(ts).astimezone()
         pub = format_datetime(dt)
         title = escape(g.get('name') or 'Unknown Game')
@@ -632,11 +633,14 @@ def build_site(reviews):
 
         prev = d.get('content_hash')
         fp = content_fingerprint(d)
+        
+        # FIX 3: Brand-new entries get the current build time, not the calendar date
         if prev is None:
-            d['updated_ts'] = int(d.get('first_seen') or now_ts)
+            d['updated_ts'] = now_ts
         elif prev != fp:
             d['updated_ts'] = now_ts
             changed += 1
+            
         d['content_hash'] = fp
         if not d.get('updated_ts'):
             d['updated_ts'] = int(d.get('first_seen') or now_ts)
@@ -673,6 +677,8 @@ def build_site(reviews):
             'curator_desc': d.get('curator_desc'),
             'yt_id': get_yt_id(d.get('yt_link')),
             'first_seen': d.get('first_seen', 0),
+            # FIX 1: Pass the real build timestamp to the templates/RSS
+            'updated_ts': d.get('updated_ts') or d.get('first_seen', 0),
             'has_date': 1 if (d.get('note_ts') or 0) > 0 else 0,
             'review_rank': d.get('review_rank', 999999),
             'canonical': canonical,
