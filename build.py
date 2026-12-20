@@ -29,12 +29,20 @@ OUTPUT_DIR = "public"
 
 UNKNOWN_TS_BASE = 946684800  # 2000-01-01
 
-FP_VERSION = 2
+FP_VERSION = 3               # 3: name removed from editorial fingerprint
+MISS_TOLERANCE = 3           # confirmations before a definite value may degrade
+EMPTY_NOTE_ABORT = 0.5       # circuit breaker on a broken curator markup
+
 STORE_REFRESH_DAYS = 7
 STORE_REFRESH_MAX = 40
+STORE_RETRY_DAYS = 1
+STORE_DEAD_DAYS = 30
+STORE_FAIL_MAX = 5
+
 RSS_ITEMS = 50
 CARD_NOTE_CHARS = 220
 NOSCRIPT_LINKS = 150
+UPDATED_GAP_DAYS = 30
 
 OFFER_LABELS = {
     'free': 'Free', 'demo': 'Demo', 'request_access': 'Request Access',
@@ -47,7 +55,6 @@ os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 
 def json_for_script(obj):
-    """Safe to embed inside a <script> element."""
     s = json.dumps(obj, ensure_ascii=False, separators=(',', ':'))
     return s.replace('<', '\\u003c').replace('>', '\\u003e').replace('&', '\\u0026')
 
@@ -139,6 +146,42 @@ def get_yt_id(url):
     if 'youtube.com/embed/' in url:
         return url.split('youtube.com/embed/')[1].split('?')[0]
     return None
+
+
+def accept_nonempty(entry, key, new_val, miss_key):
+    """Never let one empty scrape erase a good value. Returns True if deferred."""
+    old = entry.get(key) or ''
+    if new_val:
+        entry[key] = new_val
+        entry[miss_key] = 0
+        return False
+    if not old:
+        entry[key] = ''
+        entry[miss_key] = 0
+        return False
+    n = (entry.get(miss_key) or 0) + 1
+    entry[miss_key] = n
+    if n >= MISS_TOLERANCE:
+        entry[key] = ''
+        entry[miss_key] = 0
+        return False
+    return True
+
+
+def accept_verdict(entry, new_val):
+    """A definite verdict may only fall back to Informational after confirmation."""
+    old = entry.get('review_type') or ''
+    if old in ('Recommended', 'Not Recommended') and new_val == 'Informational':
+        n = (entry.get('_miss_verdict') or 0) + 1
+        entry['_miss_verdict'] = n
+        if n >= MISS_TOLERANCE:
+            entry['review_type'] = new_val
+            entry['_miss_verdict'] = 0
+            return False
+        return True
+    entry['review_type'] = new_val
+    entry['_miss_verdict'] = 0
+    return False
 
 
 def parse_recommendations(soup, start_index):
@@ -486,6 +529,7 @@ def load_saved_games():
 
 
 def content_fingerprint(d):
+    """Everything on the page. Drives sitemap lastmod."""
     parts = [
         d.get('name', ''), d.get('curator_desc', ''), d.get('yt_link', ''),
         d.get('review_type', ''), d.get('price', ''),
@@ -498,9 +542,9 @@ def content_fingerprint(d):
 
 
 def editorial_fingerprint(d):
+    """Only what YOU wrote. A Steam-side rename is deliberately NOT here."""
     parts = [
-        d.get('name', ''), d.get('curator_desc', ''),
-        d.get('yt_link', ''), d.get('review_type', ''),
+        d.get('curator_desc', ''), d.get('yt_link', ''), d.get('review_type', ''),
     ]
     blob = '\u0001'.join(str(p) for p in parts)
     return hashlib.sha256(blob.encode('utf-8')).hexdigest()[:16]
@@ -517,9 +561,11 @@ def generate_rss(site_games):
         title = escape(g.get('name') or 'Unknown Game')
         link = f"{SITE_URL}/game_{g['appid']}.html"
         note = g.get('curator_desc') or ''
-        desc_text = f"{g.get('review_type', 'Informational')} review. {note}".strip()
+        is_update = bool(g.get('has_date')) and (ts - (g.get('first_seen') or 0)) > UPDATED_GAP_DAYS * 86400
+        kind = 'Updated' if is_update else 'New'
+        desc_text = f"{kind} · {g.get('review_type', 'Informational')} review. {note}".strip()
         desc = escape(desc_text)
-        rev = (g.get('editorial_hash') or '0')[:8]
+        rev = g.get('guid_rev') or '1'
         guid = escape(f"{link}#r{rev}")
         items.append("    <item>\n"
             f"      <title>{title}</title>\n"
@@ -589,6 +635,25 @@ def build_site(reviews):
     game_tpl = env.get_template('game_tpl.html')
     now_ts = int(time.time())
     new_count = 0
+    deferred = 0
+
+    pre_editorial = {
+        a: (d.get('curator_desc') or '', d.get('yt_link') or '', d.get('review_type') or '')
+        for a, d in saved.items()
+    }
+
+    # Circuit breaker: a broken curator markup must not rewrite the archive.
+    if reviews:
+        empty = sum(1 for r in reviews if not (r.get('curator_desc') or '').strip())
+        ratio = empty / len(reviews)
+        if ratio > EMPTY_NOTE_ABORT:
+            print(f"WARNING: {ratio:.0%} of fetched notes are empty — run declared unreliable. "
+                  f"Editorial fields and new additions skipped; pages rebuilt from saved data.")
+            reviews = []
+        else:
+            print(f"Note coverage: {len(reviews) - empty}/{len(reviews)} fetched reviews carry a note.")
+    else:
+        print("WARNING: no reviews fetched this run; pages rebuilt from saved data.")
 
     for idx, r in enumerate(reviews):
         appid = r['appid']
@@ -598,25 +663,30 @@ def build_site(reviews):
 
         if appid in saved:
             entry = saved[appid]
-            entry['review_type'] = r['review_type']
-            entry['curator_desc'] = r['curator_desc']
-            entry['yt_link'] = r['yt_link']
+            if accept_verdict(entry, r['review_type']):
+                deferred += 1
+            if accept_nonempty(entry, 'curator_desc', r['curator_desc'], '_miss_desc'):
+                deferred += 1
+            if accept_nonempty(entry, 'yt_link', r['yt_link'], '_miss_yt'):
+                deferred += 1
             entry['review_rank'] = rank
-            entry['note_ts'] = note_ts
-            entry['first_seen'] = sort_ts
+
+            eff_note_ts = note_ts or note_date_ts(entry.get('curator_desc', ''))
+            entry['note_ts'] = eff_note_ts
+            entry['first_seen'] = eff_note_ts if eff_note_ts > 0 else (UNKNOWN_TS_BASE - rank)
 
             if entry.get('name') in ('Unknown Game (Fetch Failed)', 'Unknown Game', None, ''):
                 print(f"Retrying fetch for previously failed game {appid}...")
                 steam = fetch_steam_data(appid)
                 if steam:
+                    keep = {k: entry.get(k) for k in
+                            ('review_type', 'curator_desc', 'yt_link', 'review_rank',
+                             'note_ts', 'first_seen', 'editorial_ts', 'editorial_hash',
+                             'guid_rev', 'content_hash', 'fp_v', 'updated_ts')}
+                    steam.update({k: v for k, v in keep.items() if v is not None})
                     steam['appid'] = appid
-                    steam['review_type'] = r['review_type']
-                    steam['curator_desc'] = r['curator_desc']
-                    steam['yt_link'] = r['yt_link']
-                    steam['review_rank'] = rank
-                    steam['note_ts'] = note_ts
-                    steam['first_seen'] = sort_ts
                     steam['store_ts'] = now_ts
+                    steam['store_fail'] = 0
                     saved[appid] = steam
                 time.sleep(1.5)
         else:
@@ -646,6 +716,7 @@ def build_site(reviews):
             steam['note_ts'] = note_ts
             steam['first_seen'] = sort_ts
             steam['store_ts'] = now_ts
+            steam['store_fail'] = 0
             saved[appid] = steam
             new_count += 1
             time.sleep(1.5)
@@ -658,20 +729,33 @@ def build_site(reviews):
         and d.get('name') != 'Unknown Game (Fetch Failed)'
     )
     refreshed = 0
+    failed = 0
     for _, appid in stale[:STORE_REFRESH_MAX]:
         steam = fetch_steam_data(appid)
         d = saved[appid]
         if steam:
             for k in STORE_FIELDS:
                 d[k] = steam[k]
+            d['store_ts'] = now_ts
+            d['store_fail'] = 0
             refreshed += 1
-        d['store_ts'] = now_ts
+        else:
+            fails = (d.get('store_fail') or 0) + 1
+            d['store_fail'] = fails
+            back = STORE_DEAD_DAYS if fails >= STORE_FAIL_MAX else STORE_RETRY_DAYS
+            d['store_ts'] = now_ts - (STORE_REFRESH_DAYS - back) * 86400
+            failed += 1
         time.sleep(1.2)
     print(f"Store pages refreshed: {refreshed} (stale backlog: {max(0, len(stale) - STORE_REFRESH_MAX)})")
+    if failed:
+        print(f"Store refresh failures: {failed} (retry in {STORE_RETRY_DAYS}d, {STORE_DEAD_DAYS}d after {STORE_FAIL_MAX} fails)")
+    if deferred:
+        print(f"Editorial guards: {deferred} weak/empty values deferred (need {MISS_TOLERANCE} confirmations)")
 
     repaired = 0
     changed = 0
     editorial_changed = 0
+    editorial_log = []
     for appid, d in saved.items():
         nts = d.get('note_ts') or note_date_ts(d.get('curator_desc', ''))
         rank = d.get('review_rank', 999999)
@@ -688,6 +772,11 @@ def build_site(reviews):
         cfp = content_fingerprint(d)
         efp = editorial_fingerprint(d)
 
+        # GUID suffix is independent of the fingerprint recipe, so changing the
+        # recipe can never make existing feed items look new to a reader.
+        if not d.get('guid_rev'):
+            d['guid_rev'] = (eprev or efp)[:8] or '1'
+
         if cprev is None:
             d['updated_ts'] = now_ts
         elif not recipe_changed and cprev != cfp:
@@ -698,7 +787,15 @@ def build_site(reviews):
             d['editorial_ts'] = int(d.get('updated_ts') or now_ts)
         elif not recipe_changed and eprev != efp:
             d['editorial_ts'] = now_ts
+            d['guid_rev'] = efp[:8]
             editorial_changed += 1
+            old = pre_editorial.get(appid)
+            if old:
+                fields = []
+                if old[0] != (d.get('curator_desc') or ''): fields.append('note')
+                if old[1] != (d.get('yt_link') or ''): fields.append('link')
+                if old[2] != (d.get('review_type') or ''): fields.append('verdict')
+                editorial_log.append(f"{appid}({','.join(fields) or '?'})")
 
         d['content_hash'] = cfp
         d['editorial_hash'] = efp
@@ -716,6 +813,9 @@ def build_site(reviews):
     print(f"Added {new_count} new games. Total saved: {len(saved)}. Timestamps repaired: {repaired}")
     print(f"Content changed on {changed} pages (sitemap lastmod advanced).")
     print(f"Editorial changes: {editorial_changed} (these enter the RSS feed).")
+    if editorial_log:
+        print("Editorial audit: " + ", ".join(editorial_log[:15]) +
+              (f" … +{len(editorial_log) - 15} more" if len(editorial_log) > 15 else ""))
 
     site_games = []
     for appid, d in saved.items():
@@ -745,7 +845,7 @@ def build_site(reviews):
             'first_seen': d.get('first_seen', 0),
             'updated_ts': d.get('updated_ts') or d.get('first_seen', 0),
             'editorial_ts': d.get('editorial_ts') or d.get('updated_ts') or 0,
-            'editorial_hash': d.get('editorial_hash') or '',
+            'guid_rev': d.get('guid_rev') or '1',
             'has_date': 1 if (d.get('note_ts') or 0) > 0 else 0,
             'review_rank': d.get('review_rank', 999999),
             'canonical': canonical,
