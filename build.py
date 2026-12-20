@@ -29,12 +29,12 @@ OUTPUT_DIR = "public"
 
 UNKNOWN_TS_BASE = 946684800  # 2000-01-01
 
-# Bump when a fingerprint recipe changes, so a recipe edit is not mistaken for content edit.
 FP_VERSION = 2
-
-STORE_REFRESH_DAYS = 7     # re-scrape a game's store page if older than this
-STORE_REFRESH_MAX = 40     # hard cap per run, bounds runtime
-RSS_ITEMS = 50             # feed length
+STORE_REFRESH_DAYS = 7
+STORE_REFRESH_MAX = 40
+RSS_ITEMS = 50
+CARD_NOTE_CHARS = 220
+NOSCRIPT_LINKS = 150
 
 OFFER_LABELS = {
     'free': 'Free', 'demo': 'Demo', 'request_access': 'Request Access',
@@ -44,6 +44,12 @@ OFFER_LABELS = {
 
 os.makedirs(DATA_DIR, exist_ok=True)
 os.makedirs(OUTPUT_DIR, exist_ok=True)
+
+
+def json_for_script(obj):
+    """Safe to embed inside a <script> element."""
+    s = json.dumps(obj, ensure_ascii=False, separators=(',', ':'))
+    return s.replace('<', '\\u003c').replace('>', '\\u003e').replace('&', '\\u0026')
 
 
 def set_session_cookies(session):
@@ -480,8 +486,6 @@ def load_saved_games():
 
 
 def content_fingerprint(d):
-    """Everything on the page. Drives sitemap lastmod. offer_type is derived from
-    price + curator_desc, both already here, so it is deliberately excluded."""
     parts = [
         d.get('name', ''), d.get('curator_desc', ''), d.get('yt_link', ''),
         d.get('review_type', ''), d.get('price', ''),
@@ -494,8 +498,6 @@ def content_fingerprint(d):
 
 
 def editorial_fingerprint(d):
-    """Only what YOU wrote. Drives the RSS feed, so price drift on Steam never
-    masquerades as a new review."""
     parts = [
         d.get('name', ''), d.get('curator_desc', ''),
         d.get('yt_link', ''), d.get('review_type', ''),
@@ -505,7 +507,6 @@ def editorial_fingerprint(d):
 
 
 def generate_rss(site_games):
-    # Ordered by last editorial change, so editing an OLD review still surfaces it.
     ordered = sorted(site_games,
                      key=lambda g: -(g.get('editorial_ts') or g.get('updated_ts') or 0))
     items = []
@@ -649,8 +650,6 @@ def build_site(reviews):
             new_count += 1
             time.sleep(1.5)
 
-    # Rotating store refresh: prices, release dates and screenshots go stale.
-    # Oldest-first, capped per run, so the whole archive cycles about weekly.
     cutoff = now_ts - STORE_REFRESH_DAYS * 86400
     stale = sorted(
         ((d.get('store_ts') or 0), appid)
@@ -778,8 +777,7 @@ def build_site(reviews):
         if game_info['publishers'] and game_info['publishers'] != 'Unknown':
             graph[1]["publisher"] = {"@type": "Organization", "name": game_info['publishers']}
 
-        game_jsonld = json.dumps({"@context": "https://schema.org", "@graph": graph},
-                                 ensure_ascii=False, indent=2)
+        game_jsonld = json_for_script({"@context": "https://schema.org", "@graph": graph})
 
         site_games.append(game_info)
         game_tpl.stream(game=game_info,
@@ -800,7 +798,7 @@ def build_site(reviews):
     offer_counter = Counter(g.get('offer_type') or 'other' for g in site_games)
     print(f"Offer breakdown: {dict(offer_counter)}")
 
-    index_jsonld = json.dumps({
+    index_graph = {
         "@context": "https://schema.org",
         "@graph": [
             {
@@ -828,19 +826,36 @@ def build_site(reviews):
                 },
             },
         ],
-    }, ensure_ascii=False, indent=2)
+    }
+
+    card_payload = [{
+        'i': g['appid'],
+        'n': g['name'],
+        'h': g['header_image'],
+        't': (g.get('tags') or [])[:6],
+        'p': g.get('price') or '',
+        'o': g.get('offer_type') or 'other',
+        'r': g.get('review_type') or 'Informational',
+        'd': clip(g.get('curator_desc') or '', CARD_NOTE_CHARS),
+        'rd': g.get('release_date') or '',
+        'fs': int(g.get('first_seen') or 0),
+        'et': int(g.get('editorial_ts') or 0),
+        'hd': 1 if g.get('has_date') else 0,
+    } for g in site_games]
 
     hero_image = site_games[0]['header_image'] if site_games else ''
 
     index_tpl.stream(
         games=site_games,
+        games_json=json_for_script(card_payload),
+        noscript_games=site_games[:NOSCRIPT_LINKS],
         tags=popular_tags,
         build_ts=now_ts,
         canonical=SITE_URL + "/",
         site_desc=SITE_DESC,
         game_count=len(site_games),
         hero_image=hero_image,
-        index_jsonld=index_jsonld,
+        index_jsonld=json_for_script(index_graph),
         verification=GOOGLE_SITE_VERIFICATION,
     ).dump(os.path.join(OUTPUT_DIR, "index.html"))
 
