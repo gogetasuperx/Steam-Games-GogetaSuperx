@@ -2,7 +2,7 @@ name: Auto Update Site
 
 on:
   schedule:
-    - cron: '*/30 * * * *'
+    - cron: '13 */2 * * *'
   workflow_dispatch:
     inputs:
       note:
@@ -87,6 +87,9 @@ jobs:
           print('| Steam total_count | %s |' % find(r'total_count=(\d+)'))
           print('| Reviews collected | %s |' % find(r'Collected (\d+) unique'))
           print('| New games added | %s |' % find(r'Added (\d+) new games'))
+          print('| Store pages refreshed | %s |' % find(r'Store pages refreshed: (\d+)'))
+          print('| Editorial changes (RSS) | %s |' % find(r'Editorial changes: (\d+)'))
+          print('| Content changes (sitemap) | %s |' % find(r'Content changed on (\d+) pages'))
           print('| Timestamps repaired | %s |' % find(r'Timestamps repaired: (\d+)'))
           print('| Pages generated | %d |' % len(glob.glob('public/game_*.html')))
           PY
