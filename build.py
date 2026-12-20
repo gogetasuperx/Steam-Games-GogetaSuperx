@@ -15,7 +15,6 @@ CURATOR_ID = "44917508"
 CURATOR_URL = f"https://store.steampowered.com/curator/{CURATOR_ID}/"
 SITE_URL = "https://gogetasuperx.github.io/Steam-Games-GogetaSuperx"
 
-# Token string ONLY — the templates wrap this in the <meta> tag themselves.
 GOOGLE_SITE_VERIFICATION = "4FQwxQ4pe52uWtTHgqQV_KCfBvFZPprCUDqDDGACkdo"
 
 SITE_DESC = ("Steam curator archive of new free games, demos, playtests and early access titles, "
@@ -29,6 +28,13 @@ DATA_DIR = "data"
 OUTPUT_DIR = "public"
 
 UNKNOWN_TS_BASE = 946684800  # 2000-01-01
+
+# Bump when a fingerprint recipe changes, so a recipe edit is not mistaken for content edit.
+FP_VERSION = 2
+
+STORE_REFRESH_DAYS = 7     # re-scrape a game's store page if older than this
+STORE_REFRESH_MAX = 40     # hard cap per run, bounds runtime
+RSS_ITEMS = 50             # feed length
 
 OFFER_LABELS = {
     'free': 'Free', 'demo': 'Demo', 'request_access': 'Request Access',
@@ -237,7 +243,7 @@ def fetch_curator_reviews():
 
                 parsed = parse_recommendations(BeautifulSoup(html, 'html.parser'), start)
                 if not parsed:
-                    print("End of reviews Reached (no entries parsed).")
+                    print("End of reviews reached (no entries parsed).")
                     stop = True
                     break
 
@@ -344,6 +350,10 @@ def extract_people(soup, kind):
     if links:
         return ', '.join(list(dict.fromkeys(links))[:3])
     return ''
+
+
+STORE_FIELDS = ('name', 'description', 'short_desc', 'header_image', 'screenshots',
+                'tags', 'developers', 'publishers', 'release_date', 'price')
 
 
 def fetch_steam_data(appid):
@@ -470,9 +480,11 @@ def load_saved_games():
 
 
 def content_fingerprint(d):
+    """Everything on the page. Drives sitemap lastmod. offer_type is derived from
+    price + curator_desc, both already here, so it is deliberately excluded."""
     parts = [
         d.get('name', ''), d.get('curator_desc', ''), d.get('yt_link', ''),
-        d.get('review_type', ''), d.get('price', ''), d.get('offer_type', ''),
+        d.get('review_type', ''), d.get('price', ''),
         d.get('developers', ''), d.get('publishers', ''), d.get('release_date', ''),
         d.get('header_image', ''), d.get('short_desc', ''), d.get('description', ''),
         '|'.join(d.get('tags') or []), '|'.join(d.get('screenshots') or []),
@@ -481,11 +493,24 @@ def content_fingerprint(d):
     return hashlib.sha256(blob.encode('utf-8')).hexdigest()[:16]
 
 
+def editorial_fingerprint(d):
+    """Only what YOU wrote. Drives the RSS feed, so price drift on Steam never
+    masquerades as a new review."""
+    parts = [
+        d.get('name', ''), d.get('curator_desc', ''),
+        d.get('yt_link', ''), d.get('review_type', ''),
+    ]
+    blob = '\u0001'.join(str(p) for p in parts)
+    return hashlib.sha256(blob.encode('utf-8')).hexdigest()[:16]
+
+
 def generate_rss(site_games):
+    # Ordered by last editorial change, so editing an OLD review still surfaces it.
+    ordered = sorted(site_games,
+                     key=lambda g: -(g.get('editorial_ts') or g.get('updated_ts') or 0))
     items = []
-    for g in site_games[:50]:
-        # Use the real build timestamp (updated_ts) for pubDate, fallback to first_seen
-        ts = g.get('updated_ts') or g.get('first_seen') or 0
+    for g in ordered[:RSS_ITEMS]:
+        ts = g.get('editorial_ts') or g.get('updated_ts') or g.get('first_seen') or 0
         dt = datetime.datetime.fromtimestamp(ts).astimezone()
         pub = format_datetime(dt)
         title = escape(g.get('name') or 'Unknown Game')
@@ -493,10 +518,12 @@ def generate_rss(site_games):
         note = g.get('curator_desc') or ''
         desc_text = f"{g.get('review_type', 'Informational')} review. {note}".strip()
         desc = escape(desc_text)
+        rev = (g.get('editorial_hash') or '0')[:8]
+        guid = escape(f"{link}#r{rev}")
         items.append("    <item>\n"
             f"      <title>{title}</title>\n"
             f"      <link>{link}</link>\n"
-            f"      <guid isPermaLink=\"true\">{link}</guid>\n"
+            f"      <guid isPermaLink=\"false\">{guid}</guid>\n"
             f"      <pubDate>{pub}</pubDate>\n"
             f"      <description>{desc}</description>\n"
             "    </item>")
@@ -517,7 +544,7 @@ def generate_rss(site_games):
 
     with open(os.path.join(OUTPUT_DIR, "rss.xml"), "w", encoding="utf-8") as f:
         f.write(rss)
-    print(f"RSS feed generated with {len(items)} items.")
+    print(f"RSS feed generated with {len(items)} items (ordered by last editorial change).")
 
 
 def generate_sitemap(site_games, build_ts):
@@ -588,6 +615,7 @@ def build_site(reviews):
                     steam['review_rank'] = rank
                     steam['note_ts'] = note_ts
                     steam['first_seen'] = sort_ts
+                    steam['store_ts'] = now_ts
                     saved[appid] = steam
                 time.sleep(1.5)
         else:
@@ -616,12 +644,35 @@ def build_site(reviews):
             steam['review_rank'] = rank
             steam['note_ts'] = note_ts
             steam['first_seen'] = sort_ts
+            steam['store_ts'] = now_ts
             saved[appid] = steam
             new_count += 1
             time.sleep(1.5)
 
+    # Rotating store refresh: prices, release dates and screenshots go stale.
+    # Oldest-first, capped per run, so the whole archive cycles about weekly.
+    cutoff = now_ts - STORE_REFRESH_DAYS * 86400
+    stale = sorted(
+        ((d.get('store_ts') or 0), appid)
+        for appid, d in saved.items()
+        if (d.get('store_ts') or 0) < cutoff
+        and d.get('name') != 'Unknown Game (Fetch Failed)'
+    )
+    refreshed = 0
+    for _, appid in stale[:STORE_REFRESH_MAX]:
+        steam = fetch_steam_data(appid)
+        d = saved[appid]
+        if steam:
+            for k in STORE_FIELDS:
+                d[k] = steam[k]
+            refreshed += 1
+        d['store_ts'] = now_ts
+        time.sleep(1.2)
+    print(f"Store pages refreshed: {refreshed} (stale backlog: {max(0, len(stale) - STORE_REFRESH_MAX)})")
+
     repaired = 0
     changed = 0
+    editorial_changed = 0
     for appid, d in saved.items():
         nts = d.get('note_ts') or note_date_ts(d.get('curator_desc', ''))
         rank = d.get('review_rank', 999999)
@@ -630,30 +681,46 @@ def build_site(reviews):
             repaired += 1
         d['note_ts'] = nts
         d['first_seen'] = target
+        d['offer_type'] = classify_offer(d.get('price', ''), '', d.get('curator_desc', ''))
 
-        prev = d.get('content_hash')
-        fp = content_fingerprint(d)
-        
-        # FIX 3: Brand-new entries get the current build time, not the calendar date
-        if prev is None:
+        recipe_changed = (d.get('fp_v', 1) != FP_VERSION)
+        cprev = d.get('content_hash')
+        eprev = d.get('editorial_hash')
+        cfp = content_fingerprint(d)
+        efp = editorial_fingerprint(d)
+
+        if cprev is None:
             d['updated_ts'] = now_ts
-        elif prev != fp:
+        elif not recipe_changed and cprev != cfp:
             d['updated_ts'] = now_ts
             changed += 1
-            
-        d['content_hash'] = fp
+
+        if eprev is None:
+            d['editorial_ts'] = int(d.get('updated_ts') or now_ts)
+        elif not recipe_changed and eprev != efp:
+            d['editorial_ts'] = now_ts
+            editorial_changed += 1
+
+        d['content_hash'] = cfp
+        d['editorial_hash'] = efp
+        d['fp_v'] = FP_VERSION
         if not d.get('updated_ts'):
             d['updated_ts'] = int(d.get('first_seen') or now_ts)
+        if not d.get('editorial_ts'):
+            d['editorial_ts'] = int(d.get('updated_ts') or now_ts)
+        if not d.get('store_ts'):
+            d['store_ts'] = int(d.get('updated_ts') or now_ts)
 
         with open(os.path.join(DATA_DIR, f"{appid}.json"), 'w', encoding='utf-8') as f:
             json.dump(d, f, ensure_ascii=False)
 
     print(f"Added {new_count} new games. Total saved: {len(saved)}. Timestamps repaired: {repaired}")
     print(f"Content changed on {changed} pages (sitemap lastmod advanced).")
+    print(f"Editorial changes: {editorial_changed} (these enter the RSS feed).")
 
     site_games = []
     for appid, d in saved.items():
-        offer = classify_offer(d.get('price', ''), '', d.get('curator_desc', ''))
+        offer = d.get('offer_type') or classify_offer(d.get('price', ''), '', d.get('curator_desc', ''))
         name = d.get('name') or 'Unknown Game'
         canonical = f"{SITE_URL}/game_{appid}.html"
         seo_desc = clip(d.get('short_desc') or d.get('curator_desc') or SITE_DESC, 300)
@@ -677,8 +744,9 @@ def build_site(reviews):
             'curator_desc': d.get('curator_desc'),
             'yt_id': get_yt_id(d.get('yt_link')),
             'first_seen': d.get('first_seen', 0),
-            # FIX 1: Pass the real build timestamp to the templates/RSS
             'updated_ts': d.get('updated_ts') or d.get('first_seen', 0),
+            'editorial_ts': d.get('editorial_ts') or d.get('updated_ts') or 0,
+            'editorial_hash': d.get('editorial_hash') or '',
             'has_date': 1 if (d.get('note_ts') or 0) > 0 else 0,
             'review_rank': d.get('review_rank', 999999),
             'canonical': canonical,
